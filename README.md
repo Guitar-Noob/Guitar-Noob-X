@@ -10,7 +10,11 @@
 - **Локальная сборка:** запустите `GuitarNoobX-Desktop\Guitar Noob X.exe` и переносите всю папку целиком. Для этой сборки нужны .NET Desktop Runtime 6 и WebView2 Runtime.
 - **Офлайн:** после установки зависимостей Node.js и интернет для обычной работы редактора не нужны.
 
-[VirusTotal: проверка ссылки на установщик](https://www.virustotal.com/gui/url/a6db8a807690ec538841b2523cd4fdec82ffcb0c6230b92085c07a8bdf6f553f?nocache=1). Этот отчёт относится к URL, а не к содержимому файла `.exe`.
+**VirusTotal (14 декабря 2026):**
+
+- [Установщик v1.1.0 (`.exe`)](https://www.virustotal.com/gui/file/20e3cfa80de0665a748eacc5a6219c445988b2221fe232c816db683dc554eba0/detection): **1/57**, Arctic Wolf — `Unsafe`. Microsoft Defender при локальной проверке установщика и папки сборки угроз не обнаружил.
+- [Архив исходников (`Guitar-Noob-X-main.zip`)](https://www.virustotal.com/gui/file/b76ea24a2b1c0b80cfe25bf44bd7cb33f74fd809de29584538ce6e11eda59a51/detection): **0/63** для загруженной версии архива.
+- [Отдельная проверка URL скачивания](https://www.virustotal.com/gui/url/a6db8a807690ec538841b2523cd4fdec82ffcb0c6230b92085c07a8bdf6f553f): не проверяет содержимое файла.
 
 ## Редактор и форматы
 
