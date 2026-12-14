@@ -1,0 +1,9 @@
+flatbuffers==26.12.11
+imageio-ffmpeg==0.8.2
+numpy==2.5.5
+onnx==1.23.2
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.37.0
+scipy==1.18.1
+soundfile==0.14.0

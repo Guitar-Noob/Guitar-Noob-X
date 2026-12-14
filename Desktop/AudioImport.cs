@@ -1,0 +1,61 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Web.WebView2.Core;
+
+internal sealed class AudioImport
+{
+    readonly Form owner;
+    readonly CoreWebView2 web;
+    Process? active;
+
+    public AudioImport(Form window, CoreWebView2 core)
+    {
+        owner=window;web=core;
+        owner.FormClosing+=(_,e)=>{if(!e.Cancel)Cancel();};
+    }
+    public void Cancel(){
+        try{if(active is {HasExited:false})active.Kill(true);}catch(InvalidOperationException){}
+    }
+    void Send(object data){
+        if(!owner.IsDisposed)web.PostWebMessageAsJson(JsonSerializer.Serialize(new {audio=data}));
+    }
+    public async Task Run(string request){
+        if(active!=null)return;
+        var args=request.Split('|');
+        if(args.Length<4||!int.TryParse(args[2],out var tempo)||tempo<0||tempo>400)return;
+        using var dlg=new OpenFileDialog{Filter="Аудио и видео|*.mp3;*.mp4;*.m4a;*.wav;*.flac;*.ogg;*.webm;*.mov"};
+        if(dlg.ShowDialog(owner)!=DialogResult.OK){Send(new {cancelled=true});return;}
+        string root=Path.Combine(AppContext.BaseDirectory,"audio");
+        var start=new ProcessStartInfo(Path.Combine(root,"python.exe")){
+            UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true,
+            CreateNoWindow=true,StandardOutputEncoding=Encoding.UTF8,WorkingDirectory=root
+        };
+        start.ArgumentList.Add(Path.Combine(root,"convert.py"));
+        start.ArgumentList.Add(dlg.FileName);
+        start.ArgumentList.Add(args[1] is "stems" or "rhythm" ? args[1] : "quick");
+        start.ArgumentList.Add(tempo.ToString());
+        start.ArgumentList.Add(args[3] switch {"high"=>"0.50","low"=>"0.27",_=>"0.38"});
+        start.ArgumentList.Add(args.Length>4 && args[4] is "cpu" or "dml" or "vulkan" ? args[4] : "auto");
+        using var proc=new Process{StartInfo=start};
+        bool finished=false;
+        try{
+            proc.Start();active=proc;
+            var errors=proc.StandardError.ReadToEndAsync();
+            while(await proc.StandardOutput.ReadLineAsync() is string line){
+                if(owner.IsDisposed)return;
+                using var json=JsonDocument.Parse(line);
+                var data=json.RootElement;
+                if(data.TryGetProperty("result",out _)||data.TryGetProperty("error",out _))finished=true;
+                Send(data);
+            }
+            await proc.WaitForExitAsync();
+            var detail=await errors;
+            if(!finished){
+                if(proc.ExitCode==-1||detail.Length==0)Send(new {cancelled=true});
+                else Send(new {error="Ошибка анализа. "+detail.Substring(Math.Max(0,detail.Length-280))});
+            }
+        }catch(Exception ex){Cancel();Send(new {error=ex.Message});}
+        finally{active=null;}
+    }
+}

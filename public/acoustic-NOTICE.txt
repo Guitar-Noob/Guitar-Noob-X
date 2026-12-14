@@ -1,0 +1,10 @@
+Guitar Noob X — acoustic.sf2
+Modified Sonivox sound bank (Apache 2.0). See lib/soundfont/LICENSE.
+Acoustic guitar programs 24 and 25 replaced with recordings from Meta Open Sound.
+Meta Nylon Guitar v1.0.0 and Meta Steel Guitar v1.0.0: CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+https://github.com/facebookincubator/Meta-open-sound/releases/tag/meta-nylon-guitar-v1.0.0
+https://github.com/facebookincubator/Meta-open-sound/releases/tag/meta-steel-guitar-v1.0.0
+Edits: attack alignment, gain adjustment, resampling, trimming, release fade, mapping.
+
+Programs 33 and 34: Yamaha RBX Finger Bass YR and Picked Bass YR by Andrea Biasior (FreePats, 2019-09-30), CC0 1.0. Trimmed, level matched and remapped. https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html

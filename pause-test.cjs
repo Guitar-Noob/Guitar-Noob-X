@@ -1,0 +1,37 @@
+process.env.TEST_ONLY='1'
+const server=require('./server.cjs'),{chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.LOCALAPPDATA+'/Google/Chrome/Application/chrome.exe'})
+ try{
+ const p=await browser.newPage()
+ p.setDefaultTimeout(7000)
+ await p.goto('http://127.0.0.1:'+server.address().port)
+ await p.setInputFiles('#file',process.argv[2])
+ await p.waitForFunction(()=>score&&api.tickCache&&!$('play').disabled&&api.renderer.boundsLookup)
+ const tick=()=>p.evaluate(()=>api.tickPosition)
+ for(const loop of [false,true]){
+ await p.evaluate(loop=>{if(loop)applyBars(4,8);else api.tickPosition=12000},loop)
+ await p.waitForTimeout(300)
+ const start=await tick()
+ await p.keyboard.press('Space')
+ await p.waitForFunction(()=>api.playerState===1)
+ await p.waitForTimeout(1050)
+ const before=await tick()
+ if(loop)await p.click('#play');else await p.keyboard.press('Space')
+ await p.waitForFunction(()=>api.playerState===0)
+ await p.waitForTimeout(250)
+ const paused=await tick()
+ await p.waitForTimeout(350)
+ assert.equal(await tick(),paused)
+ if(loop)await p.keyboard.press('Space');else await p.click('#play')
+ await p.waitForFunction(()=>api.playerState===1)
+ await p.waitForTimeout(400)
+ const after=await tick()
+ console.log({loop,start,before,paused,after})
+ assert(before>start+400&&Math.abs(paused-before)<250&&after>paused&&after<paused+1000)
+ await p.click('#stop')
+ await p.waitForTimeout(350)
+ assert(await p.evaluate(()=>Math.abs(api.tickPosition-(api.playbackRange?.startTick||0))<60))
+ }
+ }finally{await browser.close();server.close()}
+})()

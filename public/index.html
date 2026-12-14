@@ -1,0 +1,67 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar Noob X</title><link rel="stylesheet" href="style.css">
+<dialog id="startPage" aria-label="Главная">
+<div class="landing">
+<div class="brand"><b data-icon="audio-lines"></b> Guitar Noob <em>X</em><span></span><button id="resume" hidden>Вернуться к партитуре →</button></div>
+<div class="banner">
+<svg viewBox="0 0 520 230" aria-hidden="true">
+<defs><linearGradient id="wood" x2="1" y2="1"><stop stop-color="#ffb47f"/><stop offset=".53" stop-color="#d6634d"/><stop offset="1" stop-color="#782e33"/></linearGradient></defs>
+<g transform="translate(237 127) rotate(-24)">
+<path fill="#351e23" stroke="#f6ab7a" stroke-width="3" d="M-180 5C-180-98-111-133-36-96S39-110 96-81Q159-60 154 0Q159 60 96 81C39 110 39 59-36 96S-180 98-180 5"/>
+<path fill="url(#wood)" d="M-174 0C-174-98-111-128-36-91S39-105 96-76Q154-60 149 0Q154 60 96 76C39 105 39 54-36 91S-174 98-174 0"/>
+<circle r="49" fill="#793a32" stroke="#f7bd83" stroke-width="2"/><circle r="44" fill="#edb482"/><circle r="40" fill="#211d21"/>
+<path d="M-58 36Q-46 92 43 58L69 28Q42 52 14 46Q-21 55-46 22Z" fill="#572d30"/>
+<path d="M42 -21L390 -16V16L42 21Z" fill="#38272b" stroke="#e3ad87"/>
+<path d="M63 -21v42m23 -41v40m25 -40v40m27 -40v40m29 -39v38m31 -38v38m34 -37v36m36 -36v36m39 -35v34" stroke="#c9997d" stroke-width="2"/>
+<rect x="-109" y="-43" width="20" height="86" rx="5" fill="#42252a"/>
+<path stroke="#ffe6bd" stroke-width="1.1" d="M-100 -15L390 -12M-100 -9L390 -7M-100 -3L390 -2M-100 3L390 2M-100 9L390 7M-100 15L390 12"/>
+</g></svg>
+<div><h1>Мои партитуры</h1><p>Guitar Pro　·　GP, GPX, GP5, GP4, GP3</p>
+<button id="startOpen"><b data-icon="folder-open"></b>Открыть файл</button><button id="startNew">＋ Создать</button><button id="fromSong">MP3 / MP4 → TAB</button></div>
+</div>
+<section id="library" hidden>
+<div class="libHead"><h2>На компьютере <small id="libCount"></small></h2><span></span><small id="scanStatus" role="status"></small><button id="rescan">Остановить</button></div>
+<div class="libFilters"><input type="search" id="libSearch" placeholder="Поиск по названию или папке" aria-label="Поиск партитур"><select id="libType" aria-label="Формат"><option value="">Все форматы</option><option value="gp">Guitar Pro</option><option value="xml">MusicXML</option><option value="capx">Capella</option></select><select id="libOrder" aria-label="Сортировка"><option value="date">Сначала новые</option><option value="name">По названию</option></select></div>
+<div id="libRows"></div><div class="libPages"><button id="libPrev">‹ Назад</button><small id="libPage"></small><button id="libNext">Далее ›</button></div>
+</section>
+<div class="homeColumns">
+<div><div class="homeTitle">Недавние <span></span><button id="clearRecent" hidden>Очистить</button></div><div id="recents"></div><small id="homeMsg" role="status"></small></div>
+<div><div class="homeTitle">Быстрый старт</div>
+<button id="mediaStart"><b data-icon="audio-lines"></b>Ноты из MP3 / MP4<small>Авторазбор · несколько дорожек</small></button><button id="guitarTemplate"><b data-icon="guitar"></b>Классическая гитара<small>6 струн · 4/4</small></button>
+<button id="bassTemplate"><b data-icon="audio-lines"></b>Бас-гитара<small>4 струны · 4/4</small></button>
+<button id="example"><b data-icon="music-2"></b>Вечерний рифф<small>Демо · 4 такта</small></button>
+</div></div>
+</div></dialog>
+<header><div id="menus"></div><span></span><small id="msg" role="status"></small></header>
+<nav><button id="goStart" title="Главная" data-icon="house"></button><button id="fresh" data-icon="file-plus-2" title="Создать"></button><button id="openFile" data-icon="folder-open" title="Открыть · Ctrl+O"></button><input hidden type="file" id="file" multiple accept=".gp,.gpx,.gp3,.gp4,.gp5,.musicxml,.mxl,.xml,.capx"><button id="save" data-icon="save" title="Сохранить .gp · Ctrl+S"></button>
+<button id="left" class="on" data-icon="panel-left" title="Палитра"></button><button id="bottom" class="on" data-icon="panel-bottom" title="Микшер"></button><button id="right" class="on" title="Инспектор">◧</button>
+<select id="paper" title="Цвет листа"><option value="night">Тёмный</option><option value="soft">Тёплый</option><option value="light">Светлый</option></select><select id="zoom" title="Масштаб"><option>60%</option><option>75%</option><option>90%</option><option selected>100%</option><option>125%</option><option>150%</option></select>
+<button id="undo" data-icon="undo-2" title="Отменить · Ctrl+Z"></button><button id="redo" data-icon="redo-2" title="Повторить · Ctrl+Y"></button><button id="print" data-icon="printer" title="Печать"></button>
+<span></span><button id="home" data-icon="skip-back" title="К началу"></button><button id="back" title="На такт назад">◀◀</button><button id="play" disabled data-icon="play" title="Играть / пауза · Пробел"></button><button id="forward" title="На такт вперёд">▶▶</button><button id="stop" data-icon="square" title="Стоп · к началу"></button>
+<div class="screen"><select id="track"></select><b id="pitch"></b><div><small id="counter"></small><output id="clock">00:00</output><small id="length"></small><label class="tempo">♩ <input id="tempo" type="number" min="20" max="400"></label></div></div>
+<button id="follow">Автоскролл</button><button id="loop" data-icon="repeat-2" title="Повтор · выделите мышью ноты или такты внизу"></button><select id="speed" title="Скорость"><option>50%</option><option>75%</option><option selected>100%</option><option>125%</option><option>150%</option></select><button id="clickTrack" data-icon="timer" title="Метроном"></button>
+<span></span><button data-profile="1">Ноты + TAB</button><button data-profile="2">Ноты</button><button data-profile="3">TAB</button></nav>
+<div class="tabs"><button hidden id="endTraining"></button><strong id="doc"></strong><button hidden id="rangeInfo" title="Снять выделение · Esc"></button></div>
+<div class="workspace"><aside>
+<div id="voices"></div><div class="pair"><button id="lyrics">♫ Слова</button><button id="chordsTop">▦ Аккорды</button></div>
+<button hidden id="text">Текст</button><div class="tools" id="notation"></div><div class="tools" id="measure"></div>
+<div id="rhythm" class="tools"></div><select hidden id="duration"></select>
+<div class="tools" id="timing"><button id="dot" title="С точкой">•</button><button id="insert" title="Добавить долю">+ ♩</button><button id="remove" title="Убрать долю">− ♩</button><button id="erase" data-icon="eraser" title="Стереть лад"></button></div>
+<div class="tools" id="accidentals"></div><div id="dynamics" class="tools"></div><div class="tools" id="effects"></div><div class="tools" id="art"></div><div class="tools" id="techniques"></div><div class="tools" id="strokes"></div>
+<div class="tools" id="notations"></div><div class="tools" id="utility"></div><div class="step"><button id="prev" data-icon="chevron-left" title="Предыдущий такт"></button><b id="bar"></b><button id="next" data-icon="chevron-right" title="Следующий такт"></button></div>
+<button id="append">＋ Добавить такт</button><div id="shortcuts"></div><div id="quickChords"></div><div id="ownChords"></div></aside>
+<div class="sheet"><div id="documents" aria-label="Открытые партитуры"></div><main><article><div id="heading"></div><div id="byline"></div><div id="score"></div><div id="marker"></div></article></main></div>
+<section id="inspector"><div class="switch"><button class="on" id="songTab">ПЕСНЯ</button><button id="trackTab">ДОРОЖКА</button></div>
+<label class="brightness">Яркость листа <b id="level"></b><input id="brightness" type="range" min="65" max="100" aria-label="Яркость листа"></label><div id="songPane"><h3>Информация</h3><label>Название<input id="song"></label><label>Исполнитель<input id="artist"></label>
+<label>Альбом<input id="album"></label><label>Музыка<input id="music"></label>
+<h3>Нотная запись</h3><label>Тактов в строке<select id="bars"><option value="-1">Авто</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label><input type="checkbox" checked id="tuning"> Показывать строй</label>
+<label><input type="checkbox" checked id="chords"> Диаграммы аккордов</label></div>
+<div id="trackPane" hidden><h3>Дорожка</h3><label>Название<input id="trackName"></label><label>Строй</label><p id="tune"></p><label>Каподастр<input id="capo" type="number" min="0" max="24"></label><label>Баланс<input type="range" id="balance" max="16"></label></div>
+<h3>Звук гитары</h3><label>Гитары и бас<select id="soundBank"><option value="recorded">Живые струны</option><option value="basic">Стандартный банк</option></select></label><label>Гитара<select id="program"></select></label><label>Гитарный пресет<select id="tone"><option value="">Без обработки</option></select></label><small>Тембр дорожки · эффекты на весь микс</small><label>Насыщенность <b id="driveValue"></b><input type="range" min="0" max="100" value="23" id="drive"></label><label>Объём <b id="spaceValue"></b><input type="range" min="0" max="100" value="24" id="room"></label><label>Ширина стерео <b id="widthFxValue"></b><input type="range" min="0" max="100" value="62" id="widthFx"></label><label>Мастер<input type="range" id="master" max="100" value="100"></label><label>Метроном<input type="range" id="clickVol" max="100" value="70"></label><details id="soundTools"><summary>Фоновая запись</summary><input type="file" id="backFile" accept="audio/*,video/mp4"><small id="audioName"></small><label>Громкость<input id="backGain" type="range" min="0" max="100" value="100"></label><label>Задержка, мс<input id="backOffset" type="number" value="0" step="25"></label><button id="removeAudio">Отключить</button></details></section></div>
+<div id="dock"><div class="mixHead"><button id="addTrack" data-icon="plus" title="Добавить дорожку"></button><strong>Дорожки</strong><small id="total"></small></div><div id="timeline"></div></div>
+<footer><strong id="meter"></strong><b id="position"></b><span></span>Выделите фрагмент мышью для повтора　　 0–9 · лад　　 Delete · стереть　　 Пробел · играть / пауза　　 Ctrl+S · сохранить</footer>
+<script src="lib/alphaTab.min.js"></script><script src="icons.js"></script><script src="tabs.js"></script><script src="app.js"></script><script src="studio.js"></script></html>
+
+
+
