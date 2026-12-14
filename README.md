@@ -1,5 +1,7 @@
 # 🎸 Guitar Noob X
 
+[English documentation](GuitarNoob-X-EN.md)
+
 **Редактор нот и гитарных табулатур для Windows x64.** Открывайте и редактируйте партитуры, слушайте их с живыми гитарными тембрами и превращайте локальные записи MP3/MP4 в черновики табулатур.
 
 [Релиз Windows x64](https://github.com/redrikhats-del/Guitar-Noob-X/releases/tag/v1.1.0) · [Отчёт о сравнении](BINDIFF_REPORT.md) · [Происхождение файлов](PROVENANCE.md) · [Сводка проекта](HANDOFF.md)
