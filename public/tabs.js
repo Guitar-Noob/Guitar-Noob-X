@@ -23,10 +23,22 @@ function syncTabs(){
  }
  const add=document.createElement('button')
  add.textContent='＋'
- add.title='Открыть ещё партитуры (Ctrl+O)'
- add.onclick=()=>$('openFile').click()
+ add.title='Главная · открыть или создать партитуру'
+ add.onclick=startPage
  strip.append(add)
  strip.querySelector('.active')?.scrollIntoView({inline:'nearest',block:'nearest'})
+}
+function showHomeTabs(){
+ const strip=$('homeTabs')
+ strip.replaceChildren()
+ for(const doc of documentsList){
+  const tab=document.createElement('button')
+  tab.title=tabName(doc)
+  tab.textContent=((doc===currentDoc?dirty:doc.dirty)?'●  ':'')+tab.title
+  tab.classList.toggle('active',doc===currentDoc)
+  tab.onclick=()=>doc===currentDoc?homeDialog.close():activateDoc(doc)
+  strip.append(tab)
+ }
 }
 function savedTab(name){
  currentDoc.name=name

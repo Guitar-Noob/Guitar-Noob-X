@@ -253,3 +253,7 @@ aside #measure button.smufl{font:14px/25px Music}
 #documents button:hover{background:#625458;color:white}
 #documents>button{position:sticky;right:0;background:#332e32;font-size:16px;flex:none}
 @media print{#documents{display:none}}
+
+#homeTabs:not(:empty){display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:4px 0 12px}
+#homeTabs button{flex:none;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:32px;padding:0 12px;background:#39363b;color:#f3eeee;border:1px solid #595259;border-radius:5px}
+#homeTabs button:hover,#homeTabs button.active{background:#563934;border-color:#dc8b74;color:#ffe6dc}

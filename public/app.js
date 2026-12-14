@@ -953,7 +953,9 @@ function startPage(){
  $('resume').hidden=!score
  $('resume').textContent='Вернуться · '+(score?.title||'Без названия')+(dirty?' *':'')
  $('homeMsg').textContent=''
+ showHomeTabs()
  homeDialog.showModal()
+ homeDialog.scrollTop=0
  recentList()
 }
 $('clearRecent').onclick=async()=>{
