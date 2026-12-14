@@ -34,14 +34,30 @@
 </div></div>
 </div></dialog>
 <header><div id="menus"></div><span></span><small id="msg" role="status"></small></header>
-<nav><button id="goStart" title="Главная" data-icon="house"></button><button id="fresh" data-icon="file-plus-2" title="Создать"></button><button id="openFile" data-icon="folder-open" title="Открыть · Ctrl+O"></button><input hidden type="file" id="file" multiple accept=".gp,.gpx,.gp3,.gp4,.gp5,.musicxml,.mxl,.xml,.capx"><button id="save" data-icon="save" title="Сохранить .gp · Ctrl+S"></button>
-<button id="left" class="on" data-icon="panel-left" title="Палитра"></button><button id="bottom" class="on" data-icon="panel-bottom" title="Микшер"></button><button id="right" class="on" title="Инспектор">◧</button>
-<select id="paper" title="Цвет листа"><option value="night">Тёмный</option><option value="soft">Тёплый</option><option value="light">Светлый</option></select><select id="zoom" title="Масштаб"><option>60%</option><option>75%</option><option>90%</option><option selected>100%</option><option>125%</option><option>150%</option></select>
-<button id="undo" data-icon="undo-2" title="Отменить · Ctrl+Z"></button><button id="redo" data-icon="redo-2" title="Повторить · Ctrl+Y"></button><button id="print" data-icon="printer" title="Печать"></button>
-<span></span><button id="home" data-icon="skip-back" title="К началу"></button><button id="back" title="На такт назад">◀◀</button><button id="play" disabled data-icon="play" title="Играть / пауза · Пробел"></button><button id="forward" title="На такт вперёд">▶▶</button><button id="stop" data-icon="square" title="Стоп · к началу"></button>
-<div class="screen"><select id="track"></select><b id="pitch"></b><div><small id="counter"></small><output id="clock">00:00</output><small id="length"></small><label class="tempo">♩ <input id="tempo" type="number" min="20" max="400"></label></div></div>
-<button id="follow">Автоскролл</button><button id="loop" data-icon="repeat-2" title="Повтор · выделите мышью ноты или такты внизу"></button><select id="speed" title="Скорость"><option>50%</option><option>75%</option><option selected>100%</option><option>125%</option><option>150%</option></select><button id="clickTrack" data-icon="timer" title="Метроном"></button>
-<span></span><button data-profile="1">Ноты + TAB</button><button data-profile="2">Ноты</button><button data-profile="3">TAB</button></nav>
+<nav aria-label="Панель инструментов">
+<div class="viewTools">
+<button id="goStart" title="Главная" data-icon="house"></button><div class="cluster"><button id="left" class="on" data-icon="panel-left" title="Палитра"></button><button id="bottom" class="on" data-icon="panel-bottom" title="Микшер"></button><button id="right" class="on" title="Инспектор" data-icon="panel-right"></button></div>
+<div class="cluster zoomBox"><b data-icon="zoom-in"></b><select id="zoom" title="Масштаб"><option>60%</option><option>75%</option><option>90%</option><option selected>100%</option><option>125%</option><option>150%</option></select><select title="Тактов в строке" id="rowCount"></select></div>
+<div class="cluster"><button id="undo" data-icon="undo-2" title="Отменить · Ctrl+Z"></button><button id="redo" data-icon="redo-2" title="Повторить · Ctrl+Y"></button></div><button id="print" data-icon="printer" title="Печать"></button>
+<div class="cluster files"><button id="openFile" data-icon="folder-open" title="Открыть · Ctrl+O"></button><button id="save" data-icon="save" title="Сохранить .gp · Ctrl+S"></button></div>
+<button hidden id="fresh" data-icon="file-plus-2" title="Создать"></button><input hidden type="file" id="file" multiple accept=".gp,.gpx,.gp3,.gp4,.gp5,.musicxml,.mxl,.xml,.capx">
+</div>
+<div class="transport">
+<div class="shuttle"><button id="home" data-icon="skip-back" title="К началу"></button><button id="back" title="На такт назад" data-icon="rewind"></button><button id="play" disabled data-icon="play" title="Играть / пауза · Пробел"></button><button id="forward" title="На такт вперёд" data-icon="fast-forward"></button><button id="lastBar" title="К последнему такту" data-icon="skip-forward"></button><button id="stop" data-icon="square" title="Стоп · к началу"></button></div>
+<div class="screen">
+<div class="screenTop"><b data-icon="guitar"></b><select id="track" title="Дорожка"></select><button id="clickTrack" data-icon="timer" title="Метроном"></button><button id="follow" title="Следовать за курсором" data-icon="crosshair"></button><b id="pitch"></b></div>
+<div class="screenBase"><small id="counter"></small><small id="beatStatus"></small><output id="clock">00:00</output><small id="length"></small><label class="tempo">♩ = <input id="tempo" type="number" min="20" max="400" title="Темп"></label><small id="timeSig"></small></div>
+</div>
+<div class="cluster"><button id="loop" data-icon="repeat-2" title="Повтор · выделите мышью ноты или такты внизу"></button><select id="speed" title="Скорость"><option>50%</option><option>75%</option><option>90%</option><option selected>100%</option><option>125%</option><option>150%</option></select></div>
+<div class="cluster transposeBox" title="Высота воспроизведения в полутонах"><b>♯</b><output id="transposeValue">0</output><div><button id="tuneUp" title="Выше на полутон">+</button><button id="tuneDown" title="Ниже на полутон">−</button></div></div>
+</div>
+<div class="soundTools">
+<button id="waveTool" title="Фоновая запись" data-icon="audio-waveform"></button>
+<div class="cluster profiles"><button data-profile="1" title="Ноты и табулатура" data-icon="list-music"></button><button data-profile="2" title="Ноты" data-icon="music-2"></button><button data-profile="3" title="Табулатура">TAB</button></div>
+<div class="cluster"><button id="neckTool" title="Гриф и гаммы" data-icon="guitar"></button><button id="mixTool" title="Эквалайзер и эхо" data-icon="sliders-horizontal"></button></div>
+<select id="paper" title="Цвет листа"><option value="night">Тёмный</option><option value="soft">Тёплый</option><option value="light">Светлый</option></select>
+</div>
+</nav>
 <div class="tabs"><button hidden id="endTraining"></button><strong id="doc"></strong><button hidden id="rangeInfo" title="Снять выделение · Esc"></button></div>
 <div class="workspace"><aside>
 <div id="voices"></div><div class="pair"><button id="lyrics">♫ Слова</button><button id="chordsTop">▦ Аккорды</button></div>

@@ -755,3 +755,18 @@ for(const [j,b] of octaves.entries()){
  b.classList.add('smufl')
 }
 for(const [label,k] of [['♪','insert'],['𝄽','makeRest'],['♩','remove'],['♬','practice']])linkTool('measure',label,$(k).title,k)
+
+function seekSection(direction){
+ for(let j=m+direction;j>=0&&j<score.masterBars.length;j+=direction){
+  if(score.masterBars[j].section){jump(j);return}
+ }
+ message('В этом направлении больше нет разделов')
+}
+register('Часть','editSection','Название раздела и темп',()=>$('barSettings').click())
+register('Часть','previousSection','Предыдущий раздел',()=>seekSection(-1))
+register('Часть','nextSection','Следующий раздел',()=>seekSection(1))
+register('Окно','windowHome','Главная страница',startPage)
+register('Окно','windowNext','Следующая вкладка · Ctrl+Tab',()=>activateDoc(documentsList[(documentsList.indexOf(currentDoc)+1)%documentsList.length]))
+register('Окно','windowClose','Закрыть вкладку · Ctrl+W',()=>closeDoc(currentDoc))
+register('Справка','shortcutsHelp','Горячие клавиши',()=>panel('Горячие клавиши','<p>Пробел — играть или приостановить</p><p>Стрелки — выбрать ноту · 0–9 — ввести лад</p><p>Ctrl+O — открыть партитуры · Ctrl+S — сохранить</p><p>Ctrl+Tab — сменить вкладку · Ctrl+W — закрыть</p><p>Ctrl+Z — отменить · Ctrl+Y — повторить</p><p>Ctrl+E — все команды</p>'))
+register('Справка','aboutApp','О Guitar Noob X',()=>panel('Guitar Noob X','<p>Редактор партитур и табулатур для Windows</p><p>Нотная запись и воспроизведение — alphaTab.</p><p>Гитары — Meta Open Sound. Бас — FreePats Yamaha RBX.</p>'))

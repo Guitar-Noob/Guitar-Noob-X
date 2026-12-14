@@ -256,8 +256,9 @@ const groups={
  'Дорожка':['addTrack','bottom'],
  'Такт':['prev','next','append'],
  'Нота':['insert','remove','dot'],
+ 'Эффекты':[],'Часть':[],'Инструменты':['lyrics','text','trackTab'],
  'Звук':['play','stop','loop','clickTrack'],
- 'Вид':['left','bottom','right'],'Инструменты':['lyrics','text','trackTab']
+ 'Вид':['left','bottom','right'],'Окно':[],'Справка':[]
 }
 for(const [name,ids] of Object.entries(groups)){
  const menu=document.createElement('details')
@@ -537,6 +538,7 @@ $('timeline').addEventListener('wheel',manualScroll,{passive:true})
 api.playedBeatChanged.on(b=>{
  if(!b)return
  playingBeat=b
+ displayBeatInfo(b)
  $('counter').textContent=(b.voice.bar.index+1)+' / '+score.masterBars.length
  highlight(b.voice.bar.index)
  updateClock(api.timePosition)
@@ -605,7 +607,7 @@ for(const id of ['balance'])$(id).onchange=e=>set(score.tracks[t].playbackInfo,i
 $('speed').onchange=e=>api.playbackSpeed=parseInt(e.target.value)/100
 $('master').oninput=e=>api.masterVolume=e.target.value/100
 $('clickVol').oninput=e=>{if($('clickTrack').classList.contains('on'))api.metronomeVolume=e.target.value/100}
-$('bars').onchange=e=>{api.settings.display.barsPerRow=+e.target.value;api.updateSettings();api.render()}
+$('bars').onchange=e=>{$('rowCount').value=e.target.value;api.settings.display.barsPerRow=+e.target.value;api.updateSettings();api.render()}
 for(const [id,key] of [['tuning','GuitarTuning'],['chords','ChordDiagrams']])$(id).onchange=e=>{
  api.settings.notation.elements.set(A.NotationElement[key],e.target.checked);api.updateSettings();api.render()
 }
@@ -659,6 +661,7 @@ function updatePanel(){
  extra.forEach(fn=>fn())
  const n=currentNote()
  $('pitch').textContent=n?pitchName(n.realValue):'—'
+ displayBeatInfo(beats()[i])
  $('counter').textContent=(m+1)+' / '+score.masterBars.length
 }
 function formatTime(ms){return [Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')}
@@ -1064,3 +1067,32 @@ function setupLibrary(bridge){
 
 
 
+
+function displayBeatInfo(beat){
+ if(!beat)return
+ const mb=beat.voice.bar.masterBar
+ $('beatStatus').textContent=(beat.index+1)+' · '+(beat.voice.index+1)
+ $('beatStatus').title='Доля · голос'
+ $('timeSig').textContent=mb.timeSignatureNumerator+'/'+mb.timeSignatureDenominator
+}
+$('rowCount').innerHTML=$('bars').innerHTML
+$('rowCount').value=$('bars').value
+$('rowCount').onchange=e=>{
+ $('bars').value=e.target.value
+ $('bars').dispatchEvent(new Event('change'))
+}
+$('lastBar').onclick=()=>jump(score.masterBars.length-1)
+for(const [id,target] of [['waveTool','audioTrack'],['neckTool','fretboard'],['mixTool','equalizer']]){
+ $(id).onclick=()=>$(target).click()
+}
+let transposeSteps=0
+function shiftPlayback(amount){
+ transposeSteps=Math.max(-12,Math.min(12,amount))
+ $('transposeValue').textContent=(transposeSteps>0?'+':'')+transposeSteps
+ $('tuneUp').disabled=transposeSteps===12
+ $('tuneDown').disabled=transposeSteps===-12
+ if(score)api.changeTrackTranspositionPitch(score.tracks.filter(tr=>!tr.staves[0].isPercussion),transposeSteps)
+}
+$('tuneUp').onclick=()=>shiftPlayback(transposeSteps+1)
+$('tuneDown').onclick=()=>shiftPlayback(transposeSteps-1)
+api.midiLoaded.on(()=>{if(transposeSteps)shiftPlayback(transposeSteps)})
