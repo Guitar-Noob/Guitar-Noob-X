@@ -92,4 +92,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build.ps1
 
 Семь тестов прошли (cursor, preview, idle, menu, tabs, ring, bass). Тестовый установщик без регистрации удаления развёрнут в отдельной папке. Проверены версия 1.2.0.0, совпадение модулей с исходной сборкой и импорт Python. Установка WebView2 и Visual C++ с нуля не проверена. Установщик без цифровой подписи.
 
-SHA-256 Windows x64 v1.2.0 — abbfc20fafd304ed8dc677e5fcab4ecd7f74ebdf24e2cb4b7afa57e38af5dece
+Повторная сборка 1.2.0 заменила исходный установщик 7e4052b. На главной теперь электрогитара с сайта из public/riff.svg. Значок Windows с электрогитарой создаётся make-icon.py. В EXE приложения проверены все 10 размеров. Проверены четыре ширины окна и открытие демо в Chrome. Проверки установки выше относятся к первой сборке.
+
+SHA-256 Windows x64 v1.2.0 — 886eff7c621b904418ef50c328db33fcade8effb599eef8bbcfdaadf2cb8b1d6

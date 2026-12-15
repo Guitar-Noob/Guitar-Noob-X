@@ -127,13 +127,16 @@ aside .tools button{color:#dbd7d2}
 .brand b{display:grid;place-items:center;background:#b24e3d;border-radius:9px;width:33px;height:33px;margin-right:5px}
 .brand svg{width:23px;height:23px}
 .brand button,#clearRecent{font-size:13px;color:#f4ae99}
-.banner{height:clamp(190px,26vh,265px);position:relative;border-radius:16px;background:linear-gradient(105deg,#392e31,#523234 60%,#6d3a35);overflow:hidden;margin:26px 0 34px;display:flex;align-items:center;border:1px solid #694441}
-.banner>svg{position:absolute;right:-1%;height:100%;width:53%;transform:scale(1.17);pointer-events:none}
+.banner{height:clamp(190px,26vh,265px);position:relative;border-radius:16px;background:radial-gradient(ellipse 42% 115% at 79% 55%,#512c25,transparent),#19181a;overflow:hidden;margin:26px 0 34px;display:flex;align-items:center;border:1px solid #59403b}
+
+.homeGuitar{position:absolute;right:1%;width:41%;height:100%;object-fit:contain;pointer-events:none}
+@media(max-width:800px){.homeGuitar{right:0;width:36%}}
+@media(max-width:700px){.banner>div{max-width:63%}.banner p{margin-bottom:12px}.banner button{margin-bottom:6px}}
 .banner>div{z-index:1;padding-left:5%}
-.banner h1{font-size:clamp(30px,3vw,44px);font-weight:600;letter-spacing:-1px;margin:0}
+.banner h1{color:#fff6e8;font-size:clamp(30px,3vw,44px);font-weight:600;letter-spacing:-1px;margin:0}
 .banner p{color:#d7bfba;font-size:14px;margin:6px 0 25px}
 .banner button{background:#ffffff14;color:#fff;height:42px;padding:0 18px;border-radius:8px;margin-right:9px;font-size:15px;font-weight:600}
-#startOpen{background:#d46750}#startOpen:hover{background:#e0755e}.banner button:hover{background:#ffffff26}
+#startOpen{background:#ff694a;color:#19181a}#startOpen:hover{background:#ff896d}.banner button:hover{background:#ffffff26}
 .banner b{margin-right:10px}
 .homeColumns{display:grid;grid-template-columns:1.55fr 1fr;gap:5%}
 .homeTitle{height:42px;margin-bottom:8px}
@@ -146,7 +149,7 @@ aside .tools button{color:#dbd7d2}
 .emptyHome{display:flex;height:224px;justify-content:center;flex-direction:column;gap:14px;color:#c6bfc0;background:transparent;border:1px dashed #565156;text-align:center}
 .emptyHome svg{width:32px;height:32px;color:#cc8976}
 #homeMsg{color:#efab96;margin-top:12px}
-@media(max-width:950px){.banner>svg{right:-8%}.homeColumns{gap:3%;grid-template-columns:1.3fr 1fr}}
+@media(max-width:950px){.homeColumns{gap:3%;grid-template-columns:1.3fr 1fr}}
 .at-selection>div{background:rgba(227,99,57,.24);box-shadow:inset 0 0 0 1px #c95936}
 .at-selection{pointer-events:none}
 .cell.inLoop,.cell.inLoop i{background:#ffb071;color:#282021}
@@ -211,7 +214,7 @@ details>div{max-height:78vh;overflow:auto;width:215px}
 #quickChords button:hover{color:white}
 #studio small{line-height:1.6}
 
-@media(max-width:1150px){.banner button{padding:0 9px;font-size:13px}.banner>div{padding-left:3%}.banner>svg{right:-10%}}
+@media(max-width:1150px){.banner button{padding:0 9px;font-size:13px}.banner>div{padding-left:3%}}
 @media screen{
 aside{width:288px;padding:0 9px 15px;scrollbar-width:thin;background:#29292f}
 aside #voices{gap:1px;margin:8px auto 5px}
