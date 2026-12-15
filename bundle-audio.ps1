@@ -29,4 +29,4 @@ if(!(Test-Path 'Desktop/obj/vk/ncnn')){
 .audio/Scripts/python.exe audio/prepare_vk.py
 if($LASTEXITCODE){throw 'Failed to prepare Vulkan model'}
 Copy-Item Desktop/obj/vk/* $target -Recurse -Force
-Copy-Item audio/features.onnx,audio/head.*,audio/vk_pitch.py,audio/rhythm.py $target -Force
+Copy-Item audio/features.onnx,audio/head.*,audio/vk_pitch.py,audio/rhythm.py,audio/riff_pitch.py $target -Force

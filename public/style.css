@@ -213,38 +213,33 @@ details>div{max-height:78vh;overflow:auto;width:215px}
 
 @media(max-width:1150px){.banner button{padding:0 9px;font-size:13px}.banner>div{padding-left:3%}.banner>svg{right:-10%}}
 @media screen{
-aside{width:228px;padding:0 7px 15px;scrollbar-width:thin;background:#29292f}
+aside{width:288px;padding:0 9px 15px;scrollbar-width:thin;background:#29292f}
 aside #voices{gap:1px;margin:8px auto 5px}
 aside #voices button{height:24px;width:26px;border-radius:3px;background:#4c4952}
 aside #voices button.on{background:#f4aa60;color:#211c1d}
 aside .pair{gap:4px;margin:5px 0 10px}
 aside .pair button{padding:0 10px;font-size:12px;background:#514b52}
-aside .tools,aside .tools:has(#dot){display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;margin:0;padding:0;border:0}
-aside .tools button,aside #dynamics button,aside #effects button,aside #art button,aside #timing button{height:25px;padding:0;min-width:0;font:bold italic 12px/24px Georgia,serif;overflow:hidden;border-radius:5px;color:#f2eee9}
-aside #notation,aside #rhythm,aside #effects,aside #utility{border-top:1px solid #73686c;margin-top:5px;padding-top:6px}
-aside #notation button,aside #measure button,aside #accidentals button{font:15px 'Segoe UI Symbol',serif}
-aside #measure button:nth-child(n+9),aside #notation button:nth-child(n+9){font:bold italic 11px Georgia}
-aside .tools button.smufl,aside #notation button.smufl,aside #rhythm button{font:14px/20px Music;padding-top:5px}
-aside #rhythm button{height:30px}
+aside .tools,aside .tools:has(#dot){display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;margin:2px 0;padding:0;border:0}
+aside .tools button,aside #effects button,aside #art button,aside #timing button{height:32px;padding:0;min-width:0;font:600 15px/1 'Segoe UI','Segoe UI Symbol',sans-serif;border-radius:4px;color:#faf6f1;background:#36363e}
+aside .paletteTitle{font:600 13px/22px 'Segoe UI';color:#f3b6a4;margin:10px 0 4px;border-top:1px solid #55535c;padding-top:3px}
+aside #notation button,aside #measure button,aside #accidentals button{font:18px 'Segoe UI Symbol',serif}
+aside #notation button:nth-child(n+9),aside #measure button:nth-child(n+9),aside #techniques button,aside #utility button{font:600 14px/1 'Segoe UI','Segoe UI Symbol',sans-serif}
+aside #measure button.octave,aside #measure button.beatAction{grid-column:span 2;height:35px;font:600 17px/1 'Segoe UI',sans-serif}
+aside #measure button.beatAction svg{width:24px;height:24px}
+aside #dynamics button{font:italic bold 16px Georgia}
+aside .tools button.smufl,aside #accidentals button.smufl,aside #measure button.smufl,aside #notation button.smufl,aside #rhythm button{font:18px/1 Music;padding-top:5px;height:36px}
 aside #strokes:before{content:none}
-aside .tools button.on{background:#be5947;box-shadow:inset 0 0 0 1px #de7964}
-aside .tools button:disabled{opacity:.46}
-aside .tools button:hover:enabled{background:#71463e}
-aside #strokes button{font:18px Georgia}
-aside #utility button{font:bold 11px 'Segoe UI',sans-serif}
+aside .tools button.on{background:#b85240;color:white;box-shadow:inset 0 0 0 1px #ef8976}
+aside .tools button:disabled{opacity:1;background:#2e2e35;color:#b6b5c0}
+aside .tools button:hover:enabled{background:#804b42}
+aside #strokes button{font:20px Georgia}
 aside .step{margin:4px 0 1px;padding-top:3px}
 #pattern{margin:4px 0}
 #driveValue,#spaceValue,#widthFxValue{float:right;color:#efa58d}
-@media(max-width:1150px){aside{width:202px}}
+@media(max-width:1150px){aside{width:232px}aside #measure.tools{grid-template-columns:repeat(4,minmax(0,1fr))}aside #measure button.octave,aside #measure button.beatAction{grid-column:span 1}aside .tools,aside .tools:has(#dot){grid-template-columns:repeat(6,minmax(0,1fr))}}
 }
 aside #voices button:nth-last-child(-n+2){margin-left:5px}
-aside #measure button:nth-child(n+9),aside #techniques button{font-size:10px}
-aside #techniques button{font-weight:600}
-aside #accidentals button.smufl{font:17px/25px Music}
-aside #notation button:nth-child(n+9){font:14px 'Segoe UI Symbol'}
-aside #rhythm button{font-size:13px;line-height:22px}
-aside #utility button{font-family:'Segoe UI Symbol','Segoe UI',sans-serif}
-aside #measure button.smufl{font:14px/25px Music}
+
 
 #documents{display:flex;align-items:stretch;background:#29272b;overflow-x:auto;scrollbar-width:thin;flex:none;min-height:30px}
 #documents>div{display:flex;flex:none;border-right:1px solid #151518;border-top:2px solid transparent}
@@ -326,3 +321,20 @@ aside #measure button.smufl{font:14px/25px Music}
   #msg{max-width:10vw}
  }
 }
+
+@media screen{
+ #marker.tabCell{box-sizing:border-box;z-index:3;border:2px solid #c34220;background:#ff9b411a;border-radius:5px}
+ #marker.tabCell::before{content:"";position:absolute;left:var(--row-left);width:var(--row-width);top:50%;transform:translateY(-50%);height:var(--row-height);background:#ef702526}
+ [data-paper=night] #marker.tabCell{border-color:#ffb178;box-shadow:0 0 0 1px #181819}
+ [data-paper=night] #marker.tabCell::before{background:#ffad6b33}
+}
+@media print{#marker{display:none!important}}
+
+#studio.previewing{width:min(820px,94vw)}
+#studio.previewing form>:is(p:not(#toolError),label,small,.toolGrid){display:none}
+#audioPreview h3{font-size:18px;margin:0 0 8px;color:#fff4ed}
+#audioPreview p{color:#dad5d3;margin:6px 0}
+#previewScroll{overflow:auto;max-height:42vh;background:#faf8f6;border-radius:6px;padding:6px;margin:8px 0;color-scheme:light}
+.previewTools:not([hidden]){display:flex;gap:12px;align-items:center}
+#studio #previewTrack{width:auto;flex:1}
+#studio #listenPreview{min-width:150px;height:34px;background:#a64c3c}

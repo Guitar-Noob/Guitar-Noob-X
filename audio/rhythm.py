@@ -15,10 +15,12 @@ def features(y):
         result.append(spec[:,bins].astype('f'))
     return np.vstack(result)
 
-def refine(tracks,bpm,duration,chunks,auto=True):
+def refine(tracks,bpm,duration,chunks,auto=True,collect=None):
     guitar=tracks.get('guitar',[])
     drums=tracks.get('drums',[])
-    if not chunks or len(drums)<12 or len(guitar)<25:return bpm
+    # A short intro may contain fewer hits than a full phrase.
+    min_hits=min(12,max(8,round(duration*.8)))
+    if not chunks or len(drums)<min_hits or len(guitar)<25:return bpm
     # Only apply the tight eighth-note grid to dense, predominantly low riffs.
     if len(guitar)/duration<4 or np.median([n[2] for n in guitar])>58:return bpm
     if auto and 85<=bpm<=117:bpm*=2
@@ -28,7 +30,9 @@ def refine(tracks,bpm,duration,chunks,auto=True):
         blocks=np.split(anchors,np.flatnonzero(np.diff(anchors//16))+1)
         def coherence(b):
             return sum(abs(np.exp(2j*np.pi*b*block/30).sum()) for block in blocks)
-        bpm=max(range(bpm-5,bpm+6),key=coherence)
+        # Short intros give a coarser initial tempo. Check nearby drum grids.
+        radius=round(bpm*.07)
+        bpm=max(range(bpm-radius,bpm+radius+1),key=coherence)
     step=30/bpm
     origin=min(anchors[0],guitar[0][0])
     if origin>1.5:origin=0
@@ -75,7 +79,7 @@ def refine(tracks,bpm,duration,chunks,auto=True):
     held=None
     for j,(t,spec) in enumerate(zip(grid,spectra)):
         if t>=duration:break
-        row=grouped.get(j,{})
+        row=grouped.get(j,{}).copy()
         hit=np.min(abs(anchors-t))<step*.32
         peak=int(spec.argmax())+39
         if level[j]<floor and not row:continue
@@ -95,6 +99,16 @@ def refine(tracks,bpm,duration,chunks,auto=True):
         if level[j]>floor and 50<=peak<=54 and len(selected)==1 and selected[0] in (40,41,50,51,52,53,54,59):
             if spec[13]+spec[14]>1.08*level[j] or not grouped.get(j):
                 selected=[octave+(1 if peak>=53 and spec[14]>spec[13] else 0)]
+                row.setdefault(selected[0],.53)
+        # Distortion can mask the fundamental. Compare several upper partials
+        # before folding a muted power-chord root to the lowest open string.
+        if len(selected)==1 and selected[0] in (octave,octave+1) and level[j]>floor:
+            support=[]
+            for root in (octave,octave+1):
+                support.append(sum(spec[root-39+k] for k in (12,19,24,28,31,34,36)))
+            best=int(support[1]>support[0])
+            if support[best]>1.15*support[1-best]:
+                selected=[octave+best]
                 row.setdefault(selected[0],.53)
         if hit and not grouped.get(j) and 46<=peak<=47 and spec[1]>.09*level[j]:
             selected=[40,47]
@@ -124,5 +138,7 @@ def refine(tracks,bpm,duration,chunks,auto=True):
             output.append(event)
             previous[p]=event
     if len(output)<5:return bpm
-    if output:tracks['guitar']=output
+    # Keep timing and sustained notes from the transient pass.
+    from riff_pitch import correct
+    tracks['guitar']=correct(output,step,grid,frame,grouped,collect)
     return bpm

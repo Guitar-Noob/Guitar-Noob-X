@@ -197,7 +197,7 @@ def bpm(y):
     lag=max(range(32,101),key=lambda i:(corr[i]+.38*corr[i*2])*np.exp(-.5*(np.log(i/50)/.5)**2))
     return round(6000/lag)
 
-def convert(path,mode,tempo,threshold):
+def convert(path,mode,tempo,threshold,preview=False):
     ffmpeg=BASE/'ffmpeg.exe'
     if not ffmpeg.exists():ffmpeg=shutil.which('ffmpeg')
     if not ffmpeg:raise RuntimeError('FFmpeg не найден')
@@ -212,44 +212,74 @@ def convert(path,mode,tempo,threshold):
         label='Vulkan + CPU' if pitch.backend=='Vulkan' else pitch.backend
         return f'Ноты {label} · партии {split.backend}' if split else label
     tracks={}; offset=0; samples=[];overlap=RATE//2;tail=b''
+    def analyze(raw):
+        x=np.frombuffer(raw,dtype='<f4').reshape(-1,2).T
+        length=x.shape[-1]
+        if offset<RATE*60:samples.append(x.mean(axis=0)[overlap if offset else 0:])
+        x=np.pad(x,((0,0),(0,BLOCK-length)))
+        report(status=device()+' · '+('Разделение партий' if split else 'Распознавание нот')+' · '+str(round((offset+length)/RATE))+' с')
+        if split:
+            stems=separate(split,x)
+            if split.gpu and np.std(stems.sum(axis=0)-x.mean(axis=0))>max(.01,2*np.std(x)):
+                split.fallback()
+                stems=separate(split,x)
+            parts=dict(zip(NAMES,stems))
+            if mode=='rhythm':chunks.append((offset/RATE,rhythm.features(parts['guitar'])))
+        else:parts={'guitar':x.mean(axis=0)}
+        mix=np.sqrt(np.mean(x*x))
+        for name,part in parts.items():
+            if np.sqrt(np.mean(part*part))<max(.0003,mix*.045):continue
+            events=drums(part) if name=='drums' else detect(pitch,part,threshold)
+            for a,b,p,v in events:
+                if a*RATE<(overlap/2 if offset else 0) or a*RATE>=length-(overlap/2 if length==BLOCK else 0):continue
+                tracks.setdefault(name,[]).append([round(a+offset/RATE,3),round(min(b,length/RATE)+offset/RATE,3),p,v])
+    def result(duration):
+        # Refinement changes timings in place. Keep raw events for continuation.
+        events={k:[e.copy() for e in v] for k,v in tracks.items()}
+        speed=tempo or bpm(np.concatenate(samples))
+        if chunks:speed=rhythm.refine(events,speed,duration,chunks,not tempo)
+        return dict(device=device(),seconds=round(time.perf_counter()-started,2),
+                    title=Path(path).stem,bpm=speed,rhythm=bool(chunks),tracks=events,duration=duration)
+    boundary=30*RATE
+    duration=0
     with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as proc:
         try:
             while True:
-                raw=tail+proc.stdout.read(BLOCK*8-len(tail))
+                # One sample of lookahead distinguishes a complete 30 s file.
+                limit=min(BLOCK,boundary-offset+1) if preview else BLOCK
+                raw=tail+proc.stdout.read(limit*8-len(tail))
                 if len(raw)<=len(tail):break
-                x=np.frombuffer(raw,dtype='<f4').reshape(-1,2).T
-                length=x.shape[-1]
-                if offset<RATE*60:samples.append(x.mean(axis=0))
-                x=np.pad(x,((0,0),(0,BLOCK-length)))
-                report(status=device()+' · '+('Разделение партий' if split else 'Распознавание нот')+' · '+str(round((offset+length)/RATE))+' с')
-                if split:
-                    stems=separate(split,x)
-                    if split.gpu and np.std(stems.sum(axis=0)-x.mean(axis=0))>max(.01,2*np.std(x)):
-                        split.fallback()
-                        stems=separate(split,x)
-                    parts=dict(zip(NAMES,stems))
-                    if mode=='rhythm':chunks.append((offset/RATE,rhythm.features(parts['guitar'])))
-                else:parts={'guitar':x.mean(axis=0)}
-                mix=np.sqrt(np.mean(x*x))
-                for name,part in parts.items():
-                    if np.sqrt(np.mean(part*part))<max(.0003,mix*.045):continue
-                    events=drums(part) if name=='drums' else detect(pitch,part,threshold)
-                    for a,b,p,v in events:
-                        if a*RATE<(overlap/2 if offset else 0) or a*RATE>=length-(overlap/2 if length==BLOCK else 0):continue
-                        tracks.setdefault(name,[]).append([round(a+offset/RATE,3),round(min(b,length/RATE)+offset/RATE,3),p,v])
+                if preview and offset+len(raw)//8>boundary:
+                    saved={k:len(v) for k,v in tracks.items()}
+                    analyze(raw[:-8])
+                    report(preview=result(boundary/RATE))
+                    waiting=time.perf_counter()
+                    if sys.stdin.readline().strip()!='continue':
+                        report(cancelled=True)
+                        return
+                    started+=time.perf_counter()-waiting
+                    # Reuse the first complete model block. Only the truncated
+                    # block at the boundary needs its missing audio context.
+                    for k in list(tracks):
+                        if k in saved:del tracks[k][saved[k]:]
+                        else:del tracks[k]
+                    samples.pop()
+                    if chunks:chunks.pop()
+                    preview=False
+                    raw+=proc.stdout.read(BLOCK*8-len(raw))
+                analyze(raw)
+                length=len(raw)//8
+                duration=(offset+length)/RATE
                 if length<BLOCK:break
                 tail=raw[-overlap*8:]
                 offset+=BLOCK-overlap
         finally:
             if proc.poll() is None:proc.terminate()
     if not tracks:raise RuntimeError('Не удалось определить ноты. Проверьте аудиодорожку или уменьшите порог.')
-    duration=(offset+length)/RATE
-    speed=tempo or bpm(np.concatenate(samples))
-    if chunks:speed=rhythm.refine(tracks,speed,duration,chunks,not tempo)
-    report(result={'device':device(),'seconds':round(time.perf_counter()-started,2),'title':Path(path).stem,'bpm':speed,'rhythm':bool(chunks),'tracks':tracks,'duration':(offset+length)/RATE})
+    report(result=result(duration))
 
 if __name__=='__main__':
-    try:convert(sys.argv[1],sys.argv[2],int(sys.argv[3]),float(sys.argv[4]))
+    try:convert(sys.argv[1],sys.argv[2],int(sys.argv[3]),float(sys.argv[4]),'--preview' in sys.argv[6:])
     except Exception as exc:
         report(error=str(exc)[:500]);sys.exit(1)
 

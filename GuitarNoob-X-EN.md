@@ -2,11 +2,11 @@
 
 **A free guitar tablature and score editor for Windows x64.** Open and edit scores, practice riffs with sampled guitar sounds, and turn local MP3 or MP4 recordings into editable drafts.
 
-[Official website](https://guitar-noob.github.io/) · [Windows release](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.1.0) · [Русский README](README.md)
+[Official website](https://guitar-noob.github.io/) · [Windows release](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.2.0) · [Русский README](README.md)
 
 ## Quick start
 
-1. Download `Guitar-Noob-X-Setup-1.1.0-x64.exe` from the Windows release. This is a preview build.
+1. Download `Guitar-Noob-X-Setup-1.2.0-x64.exe` from the Windows release. This is a preview build.
 2. Run the installer. It bundles .NET; an internet connection may be needed if WebView2 is missing.
 3. Press **Ctrl+O** to open a score. Select a passage, enable looping, and slow the tempo to practice.
 
@@ -15,7 +15,7 @@ For a local build, keep the whole `GuitarNoobX-Desktop` folder together and run 
 ## Editing and playback
 
 - Import `.gp`, `.gp3`, `.gp4`, `.gp5`, and `.gpx`. View standard notation, tabs, or both.
-- Enter frets with the number keys, move with the arrow keys, and use **Delete** to clear a fret. Use **Ctrl+Z** to undo, **Ctrl+Y** to redo, and **Ctrl+S** to save a copy.
+- Enter frets with the number keys, move with the arrow keys, and use **Delete** to clear a fret. Click a TAB string to select a cell. **Backspace** toggles a dead note. Use **Ctrl+Z** to undo, **Ctrl+Y** to redo, and **Ctrl+S** to save a copy.
 - Set tempo and tuning, add guitar techniques, enter chords, and use the on-screen fretboard. Tracks can be muted or soloed.
 - Drag across beats or measures to loop a phrase. Press **Space** to play or pause and **Esc** to clear the loop. A local backing track can be played alongside the score.
 - The home screen can find scores on your computer. Recent scores are local snapshots, so save edits explicitly.
@@ -25,11 +25,15 @@ The editor saves `.gp` using [alphaTab](https://github.com/CoderLine/alphaTab)'s
 
 ## MP3 / MP4 to tablature
 
+For files longer than 30 seconds, listen to the preview and confirm before processing the rest. Tempo and notes near the cut may change.
+
 Open **MP3 / MP4 → TAB** to analyze the recording locally. Use the fast mode for isolated guitar or source separation for a full mix. If you know the tempo, enter it before starting. The result is an editable draft: timing, note lengths, fingerings, and instrument separation can be approximate. Check it before saving.
 
 The app can choose a supported backend automatically or run on the CPU. DirectML and Vulkan availability depend on hardware and drivers.
 
 ## Installer verification
+
+The archived checks below do not cover version 1.2.0.
 
 Use the [download page](https://guitar-noob.github.io/download.html) to compare your installer's SHA-256 locally. A matching hash shows that your file matches the scanned build; it does not establish that a file is safe.
 

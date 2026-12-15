@@ -50,13 +50,18 @@ $('undo').onclick=()=>{
 function set(obj,key,value){
  const old=obj[key];if(old!==value)edit(()=>obj[key]=value,()=>obj[key]=old)
 }
-function fret(v){
+function fret(v,dead=false){
  if($('erase').disabled)return
  const b=beats()[i],n=note(b,string)
  if(v===null){if(n)edit(()=>b.removeNote(n),()=>b.addNote(n));return}
- if(n)set(n,'fret',v)
+ if(n&&dead)set(n,'isDead',!n.isDead)
+ else if(n?.isDead){
+  const old=n.fret
+  edit(()=>{n.isDead=false;n.fret=v},()=>{n.isDead=true;n.fret=old})
+ }
+ else if(n)set(n,'fret',v)
  else{
- const x=new M.Note();x.string=staff().tuning.length-string;x.fret=v;x.isLetRing=b.notes.length>0&&b.notes.every(y=>y.isLetRing)
+ const x=new M.Note();x.string=staff().tuning.length-string;x.fret=v;x.isDead=dead;x.isLetRing=b.notes.length>0&&b.notes.every(y=>y.isLetRing)
  const empty=b.isEmpty
  edit(()=>{b.isEmpty=false;b.addNote(x)},()=>{b.removeNote(x);b.isEmpty=empty})
  }
@@ -148,7 +153,25 @@ $('track').onchange=e=>{selectTrack(+e.target.value);e.target.blur()}
 $('zoom').onchange=e=>{api.settings.display.scale=parseInt(e.target.value)*.0078;$('score').parentElement.style.setProperty('--paper',8.32*parseInt(e.target.value)+'px');api.updateSettings();api.render()}
 $('print').onclick=()=>window.print()
 $('prev').onclick=()=>{jump(m-1)};$('next').onclick=()=>{jump(m+1)}
-api.beatMouseDown.on(b=>{m=b.voice.bar.index;i=b.index;voiceIndex=b.voice.index;refreshSelection()})
+// alphaTab reports the beat but not the row clicked on an empty TAB cell.
+let pointerY=null,clickedTab=false
+$('score').addEventListener('pointerdown',e=>{
+ pointerY=e.clientY-$('score').getBoundingClientRect().top
+ clickedTab=false
+},true)
+window.addEventListener('pointerup',()=>{pointerY=null;clickedTab=false},true)
+api.beatMouseDown.on(b=>{
+ m=b.voice.bar.index;i=b.index;voiceIndex=b.voice.index
+ const tab=tabPosition(b)
+ if(tab&&pointerY!==null){
+  const row=Math.round((pointerY-tab.top)/tab.step)
+  if(row>=0&&row<staff().tuning.length){
+   string=row
+   clickedTab=true
+  }
+ }
+ refreshSelection()
+})
 api.playerReady.on(()=>$('play').disabled=false)
 let bankChange=null
 $('soundBank').onchange=()=>{
@@ -222,9 +245,9 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('blur',()=>{last=''})
 window.addEventListener('pointerdown',()=>{last=''},true)
 window.onkeydown=e=>{
- if(homeDialog.open)return
+ if(homeDialog.open||$('studio')?.open)return
  if(e.ctrlKey&&['KeyS','KeyZ'].includes(e.code)){e.preventDefault();$(e.code==='KeyS'?'save':'undo').click();return}
- if(e.target.matches('input,select')||e.ctrlKey||e.altKey)return
+ if(e.target.matches('input,select,textarea')||e.target.isContentEditable||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!score)return
  const digit=/^Numpad[0-9]$/.test(e.code)?e.code.slice(-1):e.key
  if(/^\d$/.test(digit)){
  e.preventDefault()
@@ -233,7 +256,8 @@ window.onkeydown=e=>{
  fret(+v);last=/^[1-3]$/.test(v)?v:'';when=performance.now()
  }else switch(e.key){
 
- case 'Delete':case 'Backspace':fret(null);break
+ case 'Backspace':last='';if(!e.repeat)fret(0,true);break
+ case 'Delete':last='';fret(null);break
  case 'ArrowLeft':if(!i&&m){m--;i=beats().length-1}else i--;refreshSelection();break
  case 'ArrowRight':if(i===beats().length-1&&m+1<score.masterBars.length){m++;i=0}else i++;refreshSelection();break
  case 'ArrowUp':string--;refreshSelection();break
@@ -365,7 +389,7 @@ for(let k=0;k<8;k++){
  }))
 }
 for(const [label,title,key,value] of [
- ['×','Мёртвая нота','isDead',true],['P.M.','Глушение ладонью','isPalmMute',true],
+ ['×','Мёртвая нота · Backspace','isDead',true],['P.M.','Глушение ладонью','isPalmMute',true],
  ['~','Вибрато','vibrato',1],['>','Акцент','accentuated',1],
  ['H/P','Легато','isHammerPullOrigin',true],['( )','Призрачная нота','isGhost',true],
  ['•','Стаккато','isStaccato',true],['L.R.','Let Ring · оставить звучать (аккорд или выделенные такты)','isLetRing',true]
@@ -404,23 +428,53 @@ function selection(){
  $('dot').disabled=off;$('dot').classList.toggle('on',!!b?.dots)
  highlight(m);mark()
 }
+function tabPosition(beat){
+ const st=staff()
+ if(!st.showTablature||st.isPercussion||st.tuning.length<2)return null
+ // Both staves share a beat. TAB is the lower set of bounds.
+ const bounds=api.renderer.boundsLookup?.findBeats(beat)?.at(-1)
+ if(!bounds)return null
+ const bar=bounds.barBounds.visualBounds
+ const step=bar.h/(st.tuning.length-1)
+ if(!(step>0))return null
+ return {x:bounds.onNotesX,top:bar.y,step,bar}
+}
 function mark(scroll=false){
- if(!score)return
- const b=beats()[i],el=$('marker'),bounds=b&&api.renderer.boundsLookup?.findBeat(b)
+ const el=$('marker')
  el.style.display='none'
+ if(!score)return
+ const b=beats()[i],bounds=b&&api.renderer.boundsLookup?.findBeat(b)
  if(!bounds)return
- const n=note(b,string)
- const head=n&&bounds.notes?.filter(x=>x.note===n).at(-1)?.noteHeadBounds
- const rect=head||bounds.visualBounds
- const left=$('score').offsetLeft+(head?head.x+head.w/2:bounds.onNotesX)
- Object.assign(el.style,{display:'block',left:(left-10)+'px',top:($('score').offsetTop+rect.y-3)+'px',width:'20px',height:(rect.h+6)+'px'})
+ const origin=$('score'),tab=tabPosition(b)
+ el.classList.toggle('tabCell',!!tab)
+ if(tab){
+  const height=2*Math.max(10,Math.round(tab.step*.95))
+  const width=2*Math.max(14,Math.round(tab.step*1.35))
+  const left=Math.round(tab.x)-width/2
+  el.style.setProperty('--row-left',(tab.bar.x-left-2)+'px')
+  el.style.setProperty('--row-width',tab.bar.w+'px')
+  el.style.setProperty('--row-height',Math.max(3,Math.round(tab.step*.64))+'px')
+  Object.assign(el.style,{display:'block',left:(origin.offsetLeft+left)+'px',
+   top:(origin.offsetTop+Math.round(tab.top+string*tab.step)-height/2)+'px',width:width+'px',height:height+'px'})
+ }else{
+  const n=note(b,string)
+  const head=n&&bounds.notes?.find(x=>x.note===n)?.noteHeadBounds
+  const rect=head||bounds.visualBounds
+  const left=origin.offsetLeft+(head?head.x+head.w/2:bounds.onNotesX)
+  Object.assign(el.style,{display:'block',left:(left-10)+'px',top:(origin.offsetTop+rect.y-3)+'px',width:'20px',height:(rect.h+6)+'px'})
+ }
  if(scroll)el.scrollIntoView({block:'nearest',inline:'nearest'})
 }
+let highlightedBar=-1
 function highlight(j){
  const box=$('timeline')
- box.querySelectorAll('.now').forEach(x=>x.classList.remove('now'))
- const cells=box.querySelectorAll('[data-index="'+j+'"]')
- cells.forEach(x=>x.classList.add('now'))
+ if(highlightedBar!==j){
+  for(const lane of box.children){
+   if(highlightedBar>=0)lane.children[highlightedBar+1]?.classList.remove('now')
+   lane.children[j+1]?.classList.add('now')
+  }
+  highlightedBar=j
+ }
  const x=j*25
  if((follow||api.playerState!==1)&&(x<box.scrollLeft||x+box.querySelector(".channel").offsetWidth+27>box.scrollLeft+box.clientWidth))box.scrollLeft=Math.max(0,x-55)
 }
@@ -429,6 +483,7 @@ function jump(j){
  if(beats()[0])api.tickPosition=beats()[0].absolutePlaybackStart
 }
 function mixer(){
+ highlightedBar=-1
  const box=$('timeline'),left=box.scrollLeft
  box.replaceChildren()
  $('doc').textContent=(score.title||'Без названия')
@@ -474,11 +529,12 @@ api.postRenderFinished.on(()=>{
  const lookup=api.renderer.boundsLookup
  if(start&&end&&lookup?.findBeat(start)&&lookup.findBeat(end))api.highlightPlaybackRange(start,end)
 })
-api.noteMouseDown.on(n=>{if(n.string>0){string=staff().tuning.length-n.string;refreshSelection()}})
+api.noteMouseDown.on(n=>{if(!clickedTab&&n.string>0){string=staff().tuning.length-n.string;refreshSelection()}})
 api.playerPositionChanged?.on(e=>updateClock(e.currentTime))
+function setText(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value}
 function updateClock(ms){
  const sec=Math.floor(ms/1000)
- $('clock').textContent=[Math.floor(sec/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':')
+ setText('clock',[Math.floor(sec/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':'))
 }
 let follow=false, playingBeat=null, expectedScroll=null
 let scrollFrame=0, scrollGoal=null
@@ -665,7 +721,7 @@ function updatePanel(){
  $('counter').textContent=(m+1)+' / '+score.masterBars.length
 }
 function formatTime(ms){return [Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')}
-api.playerPositionChanged?.on(e=>{$('length').textContent='/ '+formatTime(e.endTime)})
+api.playerPositionChanged?.on(e=>{setText('length','/ '+formatTime(e.endTime))})
 
 const accents=document.createElement('div')
 accents.id='accents'
@@ -859,7 +915,15 @@ function routeSound(){
  if(!output)return
  const source=Object.values(output).find(x=>x instanceof AudioNode&&['AudioWorkletNode','ScriptProcessorNode'].includes(x.constructor.name))
  if(!source)return
- if(rack?.source!==source)rack=guitarRack(source)
+ if(rack?.source.context!==source.context){
+  rack?.limit.disconnect()
+  rack=guitarRack(source)
+ }else if(rack.source!==source){
+  // alphaTab replaces its worklet after pause. Reuse the filters and room impulse.
+  source.disconnect(source.context.destination)
+  source.connect(rack.filters[0])
+  rack.source=source
+ }
  const saturation=+$('drive').value/100,room=+$('room').value/100,width=+$('widthFx').value/100
  if(rack.tone===tone&&rack.drive===saturation&&rack.room===room&&rack.width===width)return
  Object.assign(rack,{tone,drive:saturation,room,width})
@@ -872,7 +936,19 @@ function routeSound(){
  ramp(rack.space,room*.74);ramp(rack.wet,tone?.[5]||0)
  ramp(rack.dry,(tone?.[5]>.2 ? .84 : 1)/(1+.35*saturation+.18*room+.12*width))
 }
-api.playerStateChanged.on(()=>{setTimeout(routeSound,100);setTimeout(routeSound,500)})
+let idleAudio,routeTimer
+api.playerStateChanged.on(e=>{
+ clearTimeout(idleAudio);clearTimeout(routeTimer)
+ if(e.state){
+  routeTimer=setTimeout(routeSound,60)
+ }else{
+  // Let reverb decay. The player activates the context again on play.
+  idleAudio=setTimeout(()=>{
+   const ctx=rack?.source.context
+   if(!api.playerState&&ctx?.state==='running')ctx.suspend().catch(()=>{})
+  },1500)
+ }
+})
 api.playedBeatChanged.on(()=>{routeSound()})
 presets.forEach((p,j)=>$('tone').add(new Option(p[0],j)))
 function instrument(program,preset){
@@ -952,6 +1028,7 @@ async function recentList(){
  }
 }
 function startPage(){
+ refreshLibrary?.()
  if(score)pauseInPlace()
  $('resume').hidden=!score
  $('resume').textContent='Вернуться · '+(score?.title||'Без названия')+(dirty?' *':'')
@@ -987,6 +1064,7 @@ $('example').onclick=()=>{
  demo.title='Вечерний рифф';demo.tracks[0].name='Гитара'
  load(demo)
 }
+let refreshLibrary
 startPage()
 function openNative(data,name){
  try{
@@ -1010,10 +1088,12 @@ if(host){
 function setupLibrary(bridge){
  $('library').hidden=false
  const files=new Map(),size=50
- let page=0,busy=true
+ let page=0,busy=true,pending=false,timer
+ refreshLibrary=()=>{if(pending)render()}
  const collator=new Intl.Collator('ru',{numeric:true,sensitivity:'base'})
  const dates=new Intl.DateTimeFormat('ru-RU')
  function render(reset=false){
+  clearTimeout(timer);timer=null;pending=false
   if(reset){page=0;$('libRows').scrollTop=0}
   const query=$('libSearch').value.trim().toLowerCase(),type=$('libType').value
   const matches=Array.from(files.values()).filter(f=>(!type||type===f.type)&&f.path.toLowerCase().includes(query))
@@ -1058,7 +1138,11 @@ function setupLibrary(bridge){
   busy=!(data.done||data.stopped||data.error)
   $('scanStatus').textContent=data.error|| (busy?'Поиск на дисках…':data.stopped?'Поиск остановлен':data.skipped?'Поиск завершён · пропущено '+data.skipped:'Поиск завершён')
   $('rescan').textContent=busy?'Остановить':'Обновить'
-  render(data.reset)
+  if(data.reset)page=0
+  pending=true
+  if(!homeDialog.open)return
+  if(!busy||data.reset)render(data.reset)
+  else timer??=setTimeout(()=>{timer=null;if(homeDialog.open)render()},250)
  })
 }
 

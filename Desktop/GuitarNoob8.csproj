@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <AssemblyName>Guitar Noob X</AssemblyName>
+    <Version>1.2.0</Version>
     <Product>Guitar Noob X</Product>
     <RootNamespace>GuitarNoobX</RootNamespace>
     <OutputType>WinExe</OutputType>

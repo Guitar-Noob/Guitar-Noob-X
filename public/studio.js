@@ -467,14 +467,71 @@ function audioScore(data){
  out.finish(api.settings)
  return out
 }
+let previewApi=null
+function clearPreview(){
+ if(previewApi){previewApi.destroy();previewApi=null}
+ $('audioPreview')?.remove()
+ studio.classList.remove('previewing')
+}
+function showPreview(data){
+ const box=document.createElement('section')
+ box.id='audioPreview'
+ box.innerHTML='<h3>Первые 30 секунд готовы. Продолжить до конца?</h3><p></p><div class="previewTools"><button type="button" id="listenPreview" disabled>Загрузка звука…</button><select id="previewTrack" aria-label="Партия для просмотра"></select></div><div id="previewScroll"><div id="previewNotes"></div></div><small>После продолжения темп и ноты на стыке могут уточниться.</small>'
+ $('progressText').before(box)
+ studio.classList.add('previewing')
+ const accept=studio.querySelector('.primary')
+ accept.textContent='Да, продолжить до конца'
+ accept.disabled=false
+ studio.querySelector('.toolBottom button').textContent='Нет, отменить'
+ $('progressText').textContent=''
+ if(!Object.values(data.tracks).some(tr=>tr.length)){
+  box.querySelector('p').textContent='В начале нет распознанных нот. Продолжить поиск после вступления?'
+  box.querySelector('.previewTools').hidden=true
+  $('previewScroll').hidden=true
+  return
+ }
+ const song=audioScore(data)
+ box.querySelector('p').textContent=song.tempo+' BPM · Дорожек: '+song.tracks.length+' · '+data.device
+ const listen=$('listenPreview'),track=$('previewTrack')
+ song.tracks.forEach((tr,j)=>track.add(new Option(tr.name,j)))
+ const player=previewApi=new A.AlphaTabApi($('previewNotes'),{
+  core:{useWorkers:false,fontDirectory:'/lib/font/',scriptFile:location.origin+'/lib/alphaTab.min.js'},
+  display:{scale:.85,staveProfile:A.StaveProfile.Tab},
+  player:{enablePlayer:true,soundFont:bankPaths[$('soundBank').value],scrollElement:'#previewScroll',scrollMode:A.ScrollMode.Off}
+ })
+ player.playerReady.on(()=>{listen.disabled=false;listen.textContent='▶ Прослушать'})
+ player.playerStateChanged.on(e=>listen.textContent=e.state?'■ Стоп':'▶ Прослушать')
+ player.playerPositionChanged.on(e=>{if(e.currentTime>=data.duration*1000&&player.playerState===1)player.stop()})
+ player.error.on(e=>{if(player===previewApi)errorText(e.message||String(e))})
+ listen.onclick=()=>player.playerState===1?player.stop():player.play()
+ function renderPreview(){
+  const tr=song.tracks[+track.value]
+  player.settings.display.staveProfile=tr.staves[0].isPercussion?2:3
+  player.updateSettings()
+  player.renderScore(song,[tr.index])
+ }
+ track.onchange=()=>{player.stop();renderPreview()}
+ renderPreview()
+}
 function importMedia(){
  if(!host){alert('Распознавание доступно в приложении Windows');return}
  
- panel('Ноты из аудио и видео','<p>Выберите MP3, MP4, WAV или другую запись. Анализ выполняется на компьютере. Длинные песни могут обрабатываться несколько минут.</p><label>Вычисления<select id="processor"><option value="auto">Авто · тест скорости</option><option value="dml">DirectML</option><option value="vulkan">Vulkan + CPU</option><option value="cpu">Только CPU</option></select></label><small>Vulkan ускоряет распознавание нот. Разделение партий в этом режиме выполняет CPU.</small><label>Режим<select id="separation"><option value="stems">Разделить инструменты · до 6 дорожек</option><option value="rhythm">Рок · ритм-гитара и другие партии</option><option value="quick">Одна гитара · быстро</option></select></label><div class="toolGrid"><label>Темп BPM<input type="number" id="audioBpm" min="30" max="300" placeholder="Автоматически"></label><label>Порог распознавания<select id="accuracy"><option value="normal">Средний</option><option value="high">Меньше лишних нот</option><option value="low">Больше тихих нот</option></select></label></div><small>Черновик 4/4, сетка 1/16. Проверьте темп, аккорды и аппликатуры на слух.</small><p id="progressText"></p>',()=>{
+ panel('Ноты из аудио и видео','<p>Сначала распознаем 30 секунд. Послушайте результат и решите, продолжать ли до конца. Короткие записи откроются сразу.</p><label>Вычисления<select id="processor"><option value="auto">Авто · тест скорости</option><option value="dml">DirectML</option><option value="vulkan">Vulkan + CPU</option><option value="cpu">Только CPU</option></select></label><small>Vulkan ускоряет распознавание нот. Разделение партий в этом режиме выполняет CPU.</small><label>Режим<select id="separation"><option value="stems">Разделить инструменты · до 6 дорожек</option><option value="rhythm">Рок · ритм-гитара и другие партии</option><option value="quick">Одна гитара · быстро</option></select></label><div class="toolGrid"><label>Темп BPM<input type="number" id="audioBpm" min="30" max="300" placeholder="Автоматически"></label><label>Порог распознавания<select id="accuracy"><option value="normal">Средний</option><option value="high">Меньше лишних нот</option><option value="low">Больше тихих нот</option></select></label></div><small>Черновик 4/4, сетка 1/16. Проверьте темп, аккорды и аппликатуры на слух.</small><p id="progressText"></p>',()=>{
   studio.querySelector('.primary').disabled=true
+  if($('audioPreview')){
+   clearPreview()
+   $('progressText').textContent='Продолжаю распознавание…'
+   studio.querySelector('.primary').textContent='Обработка…'
+   studio.querySelector('.toolBottom button').textContent='Отменить'
+   host.postMessage('continueAudio|'+studio.dataset.busy)
+   return false
+  }
+  if(studio.dataset.busy)return false
+  if(score)pauseInPlace()
   $('progressText').textContent='Выбор файла…'
-  studio.dataset.busy='1'
-  host.postMessage(['transcribe',$('separation').value,$('audioBpm').value||0,$('accuracy').value,$('processor').value].join('|'))
+  studio.dataset.busy=crypto.randomUUID()
+  for(const field of studio.querySelectorAll('select,input'))field.disabled=true
+  host.postMessage(['transcribe',$('separation').value,$('audioBpm').value||0,$('accuracy').value,$('processor').value,studio.dataset.busy].join('|'))
   return false
  })
  $('processor').value=localStorage.getItem('processor')||'auto'
@@ -482,13 +539,22 @@ function importMedia(){
  studio.querySelector('.primary').textContent='Выбрать файл…'
 }
 studio.addEventListener('close',()=>{
+ clearPreview()
  if(studio.dataset.busy){delete studio.dataset.busy;host?.postMessage('cancelAudio')}
 })
 if(host)host.addEventListener('message',({data})=>{
  const result=data.audio
- if(!result||!studio.dataset.busy)return
+ if(!result||!studio.dataset.busy||data.job!==studio.dataset.busy)return
  if(result.status){$('progressText').textContent=result.status;return}
+ if(result.preview){
+  try{showPreview(result.preview);return}
+  catch(e){host.postMessage('cancelAudio');result.error=e.message}
+ }
+ clearPreview()
  delete studio.dataset.busy
+ for(const field of studio.querySelectorAll('select,input'))field.disabled=false
+ studio.querySelector('.primary').textContent='Выбрать файл…'
+ studio.querySelector('.toolBottom button').textContent='Закрыть'
  studio.querySelector('.primary').disabled=false
  $('progressText').textContent=''
  if(result.cancelled)return
@@ -749,12 +815,18 @@ for(const [label,key] of [['♯','barSettings'],['↔','transpose']])linkTool('v
 for(const [label,type] of [['∿',3],['∾',4],['∽',2],['≀',1]])tool('art',label,['','Обратное группетто','Группетто','Верхний мордент','Нижний мордент'][type],currentNote,'ornament',type)
 for(const [label,kind] of [['p',0],['i',1],['m',2],['a',3]])tool('art',label,'Палец правой руки · '+kind,currentNote,'rightHandFinger',kind,-2)
 for(const [label,id] of [['♫','tuplet'],['⌁','equalizer'],['♪','audioTrack'],['♬','exportMidi']])linkTool('notation',label,$(id).title,id)
-const octaves=Array.from($('measure').children).slice(8)
-for(const [j,b] of octaves.entries()){
- b.textContent=smufl([0xe511,0xe512,0xe515,0xe516][j])
- b.classList.add('smufl')
+// Keep octave suffixes at full text size, even on a 1× display.
+for(const b of Array.from($('measure').children).slice(8))b.classList.add('octave')
+for(const [key,title,path] of [
+ ['insert','Добавить долю','M14 17V3l7 3v4l-7-3 M14 17a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0 M2 7h7 M5.5 3.5v7'],
+ ['makeRest','Пауза вместо нот','M10 2l5 6-5 5 5 4c-8-4-9 1-4 5 M14 8l-3 5'],
+ ['remove','Удалить долю','M15 17V3 M15 17a3.5 3 0 1 1-7 0a3.5 3 0 1 1 7 0 M2 8h8'],
+ ['practice','Тренировка','M7 17V6l13-3v12 M7 10l13-3 M7 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0 M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0']
+]){
+ const b=linkTool('measure','',title,key)
+ b.classList.add('beatAction')
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 }
-for(const [label,k] of [['♪','insert'],['𝄽','makeRest'],['♩','remove'],['♬','practice']])linkTool('measure',label,$(k).title,k)
 
 function seekSection(direction){
  for(let j=m+direction;j>=0&&j<score.masterBars.length;j+=direction){

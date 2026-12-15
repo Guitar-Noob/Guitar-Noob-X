@@ -1,16 +1,28 @@
 using System.Diagnostics;
+using System.IO.Enumeration;
 using System.Text;
 
 internal static class ScoreLibrary
 {
     internal const string Filter = "*.gp;*.gp3;*.gp4;*.gp5;*.gpx;*.musicxml;*.mxl;*.xml;*.capx";
-    static readonly HashSet<string> Extensions = new(Filter.Split(';').Select(s => s.Substring(1)),StringComparer.OrdinalIgnoreCase);
+    static readonly string[] Extensions = Filter.Split(';').Select(s => s.Substring(1)).ToArray();
+
+    // Reject unrelated files before allocating paths and FileInfo objects.
+    static bool Candidate(ref FileSystemEntry entry)
+    {
+        if (entry.IsDirectory) return true;
+        if (entry.Length == 0) return false;
+        var ext = Path.GetExtension(entry.FileName);
+        if (ext.Length < 3) return false;
+        foreach (var suffix in Extensions)
+            if (ext.Equals(suffix, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
     internal record Entry(string path, long modified);
     internal record Batch(List<Entry> items, int skipped, bool done);
 
     static bool IsScore(FileInfo file)
     {
-        if (!Extensions.Contains(file.Extension) || file.Length == 0) return false;
         if (!file.Extension.Equals(".xml",StringComparison.OrdinalIgnoreCase) &&
             !file.Extension.Equals(".gpx",StringComparison.OrdinalIgnoreCase)) return true;
 
@@ -35,18 +47,27 @@ internal static class ScoreLibrary
         var priority = new[]{"Downloads","Documents","Desktop","Music"}.Select(x=>Path.Combine(home,x))
             .Where(Directory.Exists).ToArray();
         var stack = new Stack<string>(priority.Concat(roots).Reverse());
-        var options = new EnumerationOptions { IgnoreInaccessible=false, AttributesToSkip=0, BufferSize=65536 };
+        var options = new EnumerationOptions { IgnoreInaccessible=false, AttributesToSkip=FileAttributes.Offline|FileAttributes.ReparsePoint, BufferSize=16384 };
         var batch = new List<Entry>();
         var watch = Stopwatch.StartNew();
+        var slice = Stopwatch.StartNew();
         int skipped = 0;
         while(stack.Count>0) {
             token.ThrowIfCancellationRequested();
+            if (slice.ElapsedMilliseconds >= 35) {
+                // Yield disk access to foreground work even on large directory trees.
+                if (token.WaitHandle.WaitOne(15)) token.ThrowIfCancellationRequested();
+                slice.Restart();
+            }
             var dir = new DirectoryInfo(stack.Pop());
             try {
                 if ((dir.Attributes & FileAttributes.ReparsePoint)!=0) continue;
-                foreach(var item in dir.EnumerateFileSystemInfos("*",options)) {
+                var items = new FileSystemEnumerable<FileSystemInfo>(dir.FullName,
+                    (ref FileSystemEntry entry) => entry.ToFileSystemInfo(), options) {
+                    ShouldIncludePredicate = Candidate
+                };
+                foreach(var item in items) {
                     token.ThrowIfCancellationRequested();
-                    if ((item.Attributes & (FileAttributes.Offline|FileAttributes.ReparsePoint))!=0) continue;
                     if(item is DirectoryInfo sub) {
                         if (sub.Name.Equals("$Recycle.Bin",StringComparison.OrdinalIgnoreCase) ||
                             priority.Contains(sub.FullName,StringComparer.OrdinalIgnoreCase)) continue;

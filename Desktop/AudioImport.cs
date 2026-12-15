@@ -8,6 +8,15 @@ internal sealed class AudioImport
     readonly Form owner;
     readonly CoreWebView2 web;
     Process? active;
+    bool awaitingApproval;
+    string job="";
+
+    public void Continue(string id){
+        if(!awaitingApproval || job!=id || active is not {HasExited:false})return;
+        awaitingApproval=false;
+        try { active.StandardInput.WriteLine("continue"); }
+        catch(IOException){Cancel();}
+    }
 
     public AudioImport(Form window, CoreWebView2 core)
     {
@@ -15,20 +24,26 @@ internal sealed class AudioImport
         owner.FormClosing+=(_,e)=>{if(!e.Cancel)Cancel();};
     }
     public void Cancel(){
+        awaitingApproval=false;
         try{if(active is {HasExited:false})active.Kill(true);}catch(InvalidOperationException){}
     }
     void Send(object data){
-        if(!owner.IsDisposed)web.PostWebMessageAsJson(JsonSerializer.Serialize(new {audio=data}));
+        if(!owner.IsDisposed)web.PostWebMessageAsJson(JsonSerializer.Serialize(new {audio=data,job}));
     }
     public async Task Run(string request){
-        if(active!=null)return;
         var args=request.Split('|');
+        var id=args.Length>5?args[5]:"";
+        if(active!=null){
+            web.PostWebMessageAsJson(JsonSerializer.Serialize(new {job=id,audio=new {error="Предыдущий анализ ещё завершается. Повторите через секунду."}}));
+            return;
+        }
+        job=id;
         if(args.Length<4||!int.TryParse(args[2],out var tempo)||tempo<0||tempo>400)return;
         using var dlg=new OpenFileDialog{Filter="Аудио и видео|*.mp3;*.mp4;*.m4a;*.wav;*.flac;*.ogg;*.webm;*.mov"};
         if(dlg.ShowDialog(owner)!=DialogResult.OK){Send(new {cancelled=true});return;}
         string root=Path.Combine(AppContext.BaseDirectory,"audio");
         var start=new ProcessStartInfo(Path.Combine(root,"python.exe")){
-            UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true,
+            UseShellExecute=false,RedirectStandardInput=true,StandardInputEncoding=new UTF8Encoding(false),RedirectStandardOutput=true,RedirectStandardError=true,
             CreateNoWindow=true,StandardOutputEncoding=Encoding.UTF8,WorkingDirectory=root
         };
         start.ArgumentList.Add(Path.Combine(root,"convert.py"));
@@ -37,6 +52,7 @@ internal sealed class AudioImport
         start.ArgumentList.Add(tempo.ToString());
         start.ArgumentList.Add(args[3] switch {"high"=>"0.50","low"=>"0.27",_=>"0.38"});
         start.ArgumentList.Add(args.Length>4 && args[4] is "cpu" or "dml" or "vulkan" ? args[4] : "auto");
+        if(id.Length>0)start.ArgumentList.Add("--preview");
         using var proc=new Process{StartInfo=start};
         bool finished=false;
         try{
@@ -46,7 +62,8 @@ internal sealed class AudioImport
                 if(owner.IsDisposed)return;
                 using var json=JsonDocument.Parse(line);
                 var data=json.RootElement;
-                if(data.TryGetProperty("result",out _)||data.TryGetProperty("error",out _))finished=true;
+                awaitingApproval=data.TryGetProperty("preview",out _);
+                if(data.TryGetProperty("cancelled",out _)||data.TryGetProperty("result",out _)||data.TryGetProperty("error",out _))finished=true;
                 Send(data);
             }
             await proc.WaitForExitAsync();
@@ -56,6 +73,6 @@ internal sealed class AudioImport
                 else Send(new {error="Ошибка анализа. "+detail.Substring(Math.Max(0,detail.Length-280))});
             }
         }catch(Exception ex){Cancel();Send(new {error=ex.Message});}
-        finally{active=null;}
+        finally{awaitingApproval=false;active=null;}
     }
 }

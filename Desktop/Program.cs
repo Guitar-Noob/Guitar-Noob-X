@@ -71,6 +71,7 @@ internal static class Program
                     try {
                         var msg = e.TryGetWebMessageAsString();
                         if(msg.StartsWith("transcribe|")){await importer.Run(msg);return;}
+                        if(msg.StartsWith("continueAudio|")){importer.Continue(msg.Substring("continueAudio|".Length));return;}
                         if(msg=="cancelAudio"){importer.Cancel();return;}
                         if(msg.StartsWith("midi|")){
                             using var midi=new SaveFileDialog{Filter="MIDI|*.mid",DefaultExt="mid",FileName="Guitar Noob X.mid"};

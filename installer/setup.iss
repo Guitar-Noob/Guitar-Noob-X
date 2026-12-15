@@ -1,9 +1,10 @@
 ﻿[Setup]
 AppId={{5737D280-46D7-4C77-850C-F8E9E9951995}
 AppName=Guitar Noob X
-AppVersion=1.1.0
-VersionInfoVersion=1.1.0.0
-AppPublisher=Guitar Noob X
+AppVersion=1.2.0
+VersionInfoVersion=1.2.0.0
+AppPublisher=Guitar-Noob
+AppPublisherURL=https://github.com/Guitar-Noob/Guitar-Noob-X
 DefaultDirName={localappdata}\Programs\Guitar Noob X
 DefaultGroupName=Guitar Noob X
 DisableProgramGroupPage=yes
@@ -14,7 +15,7 @@ MinVersion=10.0.17763
 PrivilegesRequired=lowest
 WizardStyle=modern
 OutputDir=..\dist
-OutputBaseFilename=Guitar-Noob-X-Setup-1.1.0-x64
+OutputBaseFilename=Guitar-Noob-X-Setup-1.2.0-x64
 SetupIconFile=..\Desktop\GuitarNoob.ico
 UninstallDisplayIcon={app}\Guitar Noob X.exe
 Compression=zip/3
@@ -75,7 +76,7 @@ begin
   end;
   if not (HasWebView(HKLM32) or HasWebView(HKCU)) then begin
     ExtractTemporaryFile('boot.exe');
-    if not Exec(ExpandConstant('{tmp}\web.exe'), '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, Code)
+    if not Exec(ExpandConstant('{tmp}\boot.exe'), '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, Code)
       or not (HasWebView(HKLM32) or HasWebView(HKCU)) then
       Result := 'Microsoft Edge WebView2: ' + IntToStr(Code);
   end;

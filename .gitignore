@@ -30,3 +30,4 @@ audio/head.param
 .env*
 GuitarNoobX-Desktop/
 /dist/
+tools/__pycache__/
