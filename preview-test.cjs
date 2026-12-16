@@ -17,16 +17,30 @@ const server=require('./server.cjs'),{chromium}=require('playwright-core'),asser
   await p.click('#example')
   await p.waitForSelector('#score svg')
   const data={title:'Test',duration:30,bpm:120,device:'CPU',tracks:{guitar:[[0,.5,40,.8],[.5,1,47,.7],[1,2,52,.8]],bass:[[0,.5,28,.7]]}}
+  const aligned=await p.evaluate(()=>{
+   const song=audioScore({title:'Aligned',duration:2,bpm:180,rhythm:true,tracks:{guitar:[[2.75,2.9,40,.8]]}})
+   return song.tracks[0].staves[0].bars.at(-1).voices[0].beats.flatMap(b=>b.notes.map(n=>n.fret))
+  })
+  assert.deepEqual(aligned,[0])
   for(const accept of [false,true]){
    await p.evaluate(()=>importMedia())
+   assert.equal(await p.inputValue('#separation'),'rhythm')
+   assert.equal(await p.inputValue('#audioLength'),'full')
+   if(!accept)await p.selectOption('#separation','stems')
+   else await p.selectOption('#audioLength','120')
    await p.click('#studio .primary')
    const job=await p.evaluate(()=>studio.dataset.busy)
-   await p.evaluate(d=>reply({preview:d}),data)
+   assert.equal(await p.evaluate(()=>sent.at(-1).split('|').at(-1)),accept?'120':'full')
+   assert.equal(await p.evaluate(()=>sent.at(-1).split('|')[1]),accept?'rhythm':'stems')
+   await p.evaluate(d=>reply({preview:d}),{...data,rhythm:accept})
    await p.waitForSelector('#previewNotes svg')
+   assert.equal((await p.innerText('#audioPreview p')).includes('Riff v4'),accept)
    assert.match(await p.innerText('#audioPreview h3'),/30 секунд/i)
    assert.equal(await p.evaluate(()=>documentsList.length),1)
    assert.equal(await p.evaluate(()=>sent.filter(x=>x.startsWith('continueAudio')).length),0)
    if(!accept){
+    // The bundled soundfont can take longer than a UI action on a cold start.
+    await p.waitForSelector('#listenPreview:enabled',{timeout:60000})
     await p.click('#listenPreview')
     await p.waitForFunction(()=>previewApi.playerState===1)
     await p.selectOption('#previewTrack','1')

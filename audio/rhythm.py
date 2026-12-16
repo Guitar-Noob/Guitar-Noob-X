@@ -23,11 +23,16 @@ def refine(tracks,bpm,duration,chunks,auto=True,collect=None):
     if not chunks or len(drums)<min_hits or len(guitar)<25:return bpm
     # Only apply the tight eighth-note grid to dense, predominantly low riffs.
     if len(guitar)/duration<4 or np.median([n[2] for n in guitar])>58:return bpm
+    original_bpm=bpm
     if auto and 85<=bpm<=117:bpm*=2
     if bpm<155:return bpm
     anchors=np.array([e[0] for e in drums])
     if auto:
-        blocks=np.split(anchors,np.flatnonzero(np.diff(anchors//16))+1)
+        # Estimate the tempo from the opening. A later breakdown should not
+        # change the grid for a riff that already worked in the short import.
+        calibration=anchors[anchors<120]
+        if len(calibration)<min_hits:calibration=anchors
+        blocks=np.split(calibration,np.flatnonzero(np.diff(calibration//16))+1)
         def coherence(b):
             return sum(abs(np.exp(2j*np.pi*b*block/30).sum()) for block in blocks)
         # Short intros give a coarser initial tempo. Check nearby drum grids.
@@ -50,14 +55,9 @@ def refine(tracks,bpm,duration,chunks,auto=True,collect=None):
     times.append(times[-1]+step*(1+round((duration-times[-1])/step)))
     indices.append(indices[-1]+1+round((duration-times[-2])/step))
     grid=np.interp(np.arange(indices[-1]+1),indices,times)
+    slots=np.arange(len(grid))
     def snap(t):
-        return max(0,int(round(np.interp(t,grid,np.arange(len(grid))))))
-    for name,events in tracks.items():
-        if name=='guitar':continue
-        for e in events:
-            length=e[1]-e[0]
-            e[0]=snap(e[0])*step
-            e[1]=e[0]+length
+        return max(0,int(round(np.interp(t,grid,slots))))
     def frame(t):
         k=max(0,np.searchsorted(starts,t,side='right')-1)
         return chunks[k][1][min(len(chunks[k][1])-1,max(0,round((t-starts[k])*100)))]
@@ -80,7 +80,8 @@ def refine(tracks,bpm,duration,chunks,auto=True,collect=None):
     for j,(t,spec) in enumerate(zip(grid,spectra)):
         if t>=duration:break
         row=grouped.get(j,{}).copy()
-        hit=np.min(abs(anchors-t))<step*.32
+        near=anchors.searchsorted(t)
+        hit=any(abs(a-t)<step*.32 for a in anchors[max(0,near-1):near+1])
         peak=int(spec.argmax())+39
         if level[j]<floor and not row:continue
         if level[j]>floor:
@@ -137,8 +138,15 @@ def refine(tracks,bpm,duration,chunks,auto=True,collect=None):
             event=[j*step,(j+1)*step,p,row[p]]
             output.append(event)
             previous[p]=event
-    if len(output)<5:return bpm
+    if len(output)<5:return original_bpm
     # Keep timing and sustained notes from the transient pass.
     from riff_pitch import correct
     tracks['guitar']=correct(output,step,grid,frame,grouped,collect)
+    # Only retime the rest of the band after a successful guitar pass.
+    for name,events in tracks.items():
+        if name=='guitar':continue
+        for e in events:
+            length=e[1]-e[0]
+            e[0]=snap(e[0])*step
+            e[1]=e[0]+length
     return bpm

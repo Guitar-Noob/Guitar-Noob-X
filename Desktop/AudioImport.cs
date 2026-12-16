@@ -50,9 +50,13 @@ internal sealed class AudioImport
         start.ArgumentList.Add(dlg.FileName);
         start.ArgumentList.Add(args[1] is "stems" or "rhythm" ? args[1] : "quick");
         start.ArgumentList.Add(tempo.ToString());
-        start.ArgumentList.Add(args[3] switch {"high"=>"0.50","low"=>"0.27",_=>"0.38"});
+        // Riff v4 was calibrated with a lower gate for muted guitar and bass.
+        start.ArgumentList.Add(args[3] switch {
+            "high"=>"0.50", "low"=>"0.27", _ when args[1]=="rhythm"=>"0.34", _=>"0.38"
+        });
         start.ArgumentList.Add(args.Length>4 && args[4] is "cpu" or "dml" or "vulkan" ? args[4] : "auto");
         if(id.Length>0)start.ArgumentList.Add("--preview");
+        if(args.Length>6 && args[6]=="120")start.ArgumentList.Add("--first-120");
         using var proc=new Process{StartInfo=start};
         bool finished=false;
         try{

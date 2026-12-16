@@ -197,12 +197,13 @@ def bpm(y):
     lag=max(range(32,101),key=lambda i:(corr[i]+.38*corr[i*2])*np.exp(-.5*(np.log(i/50)/.5)**2))
     return round(6000/lag)
 
-def convert(path,mode,tempo,threshold,preview=False):
+def convert(path,mode,tempo,threshold,preview=False,first_120=False):
     ffmpeg=BASE/'ffmpeg.exe'
     if not ffmpeg.exists():ffmpeg=shutil.which('ffmpeg')
     if not ffmpeg:raise RuntimeError('FFmpeg не найден')
     report(status='Чтение аудио')
     cmd=[str(ffmpeg),'-v','error','-nostdin','-protocol_whitelist','file,pipe','-i',path,'-map','0:a:0','-vn','-ac','2','-ar',str(RATE),'-f','f32le','pipe:1']
+    if first_120:cmd[-1:-1]=['-t','120']
     started=time.perf_counter()
     pitch=Engine('pitch')
     split=Engine('separate') if mode in ('stems','rhythm') else None
@@ -237,9 +238,12 @@ def convert(path,mode,tempo,threshold,preview=False):
         # Refinement changes timings in place. Keep raw events for continuation.
         events={k:[e.copy() for e in v] for k,v in tracks.items()}
         speed=tempo or bpm(np.concatenate(samples))
+        raw_guitar=events.get('guitar')
         if chunks:speed=rhythm.refine(events,speed,duration,chunks,not tempo)
+        corrected=events.get('guitar') is not raw_guitar
         return dict(device=device(),seconds=round(time.perf_counter()-started,2),
-                    title=Path(path).stem,bpm=speed,rhythm=bool(chunks),tracks=events,duration=duration)
+                    title=Path(path).stem+(' · 00:00–02:00' if first_120 and duration>=120 else ''),
+                    bpm=speed,rhythm=corrected,tracks=events,duration=duration)
     boundary=30*RATE
     duration=0
     with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as proc:
@@ -279,7 +283,8 @@ def convert(path,mode,tempo,threshold,preview=False):
     report(result=result(duration))
 
 if __name__=='__main__':
-    try:convert(sys.argv[1],sys.argv[2],int(sys.argv[3]),float(sys.argv[4]),'--preview' in sys.argv[6:])
+    try:convert(sys.argv[1],sys.argv[2],int(sys.argv[3]),float(sys.argv[4]),
+                '--preview' in sys.argv[6:],'--first-120' in sys.argv[6:])
     except Exception as exc:
         report(error=str(exc)[:500]);sys.exit(1)
 

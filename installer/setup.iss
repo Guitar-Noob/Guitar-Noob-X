@@ -1,8 +1,8 @@
 ﻿[Setup]
 AppId={{5737D280-46D7-4C77-850C-F8E9E9951995}
 AppName=Guitar Noob X
-AppVersion=1.2.0
-VersionInfoVersion=1.2.0.0
+AppVersion=1.3.0
+VersionInfoVersion=1.3.0.0
 AppPublisher=Guitar-Noob
 AppPublisherURL=https://github.com/Guitar-Noob/Guitar-Noob-X
 DefaultDirName={localappdata}\Programs\Guitar Noob X
@@ -15,7 +15,7 @@ MinVersion=10.0.17763
 PrivilegesRequired=lowest
 WizardStyle=modern
 OutputDir=..\dist
-OutputBaseFilename=Guitar-Noob-X-Setup-1.2.0-x64
+OutputBaseFilename=Guitar-Noob-X-Setup-1.3.0-x64
 SetupIconFile=..\Desktop\GuitarNoob.ico
 UninstallDisplayIcon={app}\Guitar Noob X.exe
 Compression=zip/3

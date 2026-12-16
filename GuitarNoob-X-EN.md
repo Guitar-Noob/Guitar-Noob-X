@@ -2,11 +2,11 @@
 
 **A free guitar tablature and score editor for Windows x64.** Open and edit scores, practice riffs with sampled guitar sounds, and turn local MP3 or MP4 recordings into editable drafts.
 
-[Official website](https://guitar-noob.github.io/) · [Windows release](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.2.0) · [Русский README](README.md)
+[Official website](https://guitar-noob.github.io/) · [Windows release](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.3.0) · [Русский README](README.md)
 
 ## Quick start
 
-1. Download `Guitar-Noob-X-Setup-1.2.0-x64.exe` from the Windows release. This is a preview build.
+1. Download `Guitar-Noob-X-Setup-1.3.0-x64.exe` from the Windows release. This is a preview build.
 2. Run the installer. It bundles .NET; an internet connection may be needed if WebView2 is missing.
 3. Press **Ctrl+O** to open a score. Select a passage, enable looping, and slow the tempo to practice.
 
@@ -25,6 +25,8 @@ The editor saves `.gp` using [alphaTab](https://github.com/CoderLine/alphaTab)'s
 
 ## MP3 / MP4 to tablature
 
+Auto mode applies Riff v4 to fast low guitar riffs with drums. The preview indicates when correction was applied. Choose the full track or just the first two minutes. For melodic parts, Solo mode skips riff correction.
+
 For files longer than 30 seconds, listen to the preview and confirm before processing the rest. Tempo and notes near the cut may change.
 
 Open **MP3 / MP4 → TAB** to analyze the recording locally. Use the fast mode for isolated guitar or source separation for a full mix. If you know the tempo, enter it before starting. The result is an editable draft: timing, note lengths, fingerings, and instrument separation can be approximate. Check it before saving.
@@ -33,7 +35,7 @@ The app can choose a supported backend automatically or run on the CPU. DirectML
 
 ## Installer verification
 
-The archived checks below do not cover version 1.2.0.
+The archived checks below do not cover version 1.3.0.
 
 Use the [download page](https://guitar-noob.github.io/download.html) to compare your installer's SHA-256 locally. A matching hash shows that your file matches the scanned build; it does not establish that a file is safe.
 

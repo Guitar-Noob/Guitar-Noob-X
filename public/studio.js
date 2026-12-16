@@ -366,11 +366,19 @@ function inferChord(notes){
  }
  return label
 }
+function audioMethod(data){
+ return data.rhythm?'Riff v4 · сетка 1/8':Object.keys(data.tracks).length>1?'Разделение · сетка 1/16':'Сетка 1/16'
+}
 function audioScore(data){
  const out=new M.Score()
  out.title=data.title
  const bpm=Math.max(30,Math.min(300,data.bpm)),rate=bpm/15
- const count=Math.max(1,Math.ceil(data.duration*rate/16))
+ // Drum alignment can shift the last note past the nominal audio length.
+ let last=0
+ if(data.rhythm)for(const events of Object.values(data.tracks)){
+  for(const [start] of events)last=Math.max(last,Math.round(start*rate)+1)
+ }
+ const count=Math.max(1,Math.ceil(Math.max(data.duration*rate,last)/16))
  for(let j=0;j<count;j++){
   const mb=new M.MasterBar()
   if(!j)mb.tempoAutomations.push(M.Automation.buildTempoAutomation(false,0,bpm,2))
@@ -480,7 +488,9 @@ function showPreview(data){
  $('progressText').before(box)
  studio.classList.add('previewing')
  const accept=studio.querySelector('.primary')
- accept.textContent='Да, продолжить до конца'
+ const limited=$('audioLength').value==='120'
+ if(limited)box.querySelector('h3').textContent='Первые 30 секунд готовы. Продолжить до 2:00?'
+ accept.textContent=limited?'Да, до 2:00':'Да, продолжить до конца'
  accept.disabled=false
  studio.querySelector('.toolBottom button').textContent='Нет, отменить'
  $('progressText').textContent=''
@@ -491,7 +501,7 @@ function showPreview(data){
   return
  }
  const song=audioScore(data)
- box.querySelector('p').textContent=song.tempo+' BPM · Дорожек: '+song.tracks.length+' · '+data.device
+ box.querySelector('p').textContent=audioMethod(data)+' · '+song.tempo+' BPM · Дорожек: '+song.tracks.length+' · '+data.device
  const listen=$('listenPreview'),track=$('previewTrack')
  song.tracks.forEach((tr,j)=>track.add(new Option(tr.name,j)))
  const player=previewApi=new A.AlphaTabApi($('previewNotes'),{
@@ -516,7 +526,7 @@ function showPreview(data){
 function importMedia(){
  if(!host){alert('Распознавание доступно в приложении Windows');return}
  
- panel('Ноты из аудио и видео','<p>Сначала распознаем 30 секунд. Послушайте результат и решите, продолжать ли до конца. Короткие записи откроются сразу.</p><label>Вычисления<select id="processor"><option value="auto">Авто · тест скорости</option><option value="dml">DirectML</option><option value="vulkan">Vulkan + CPU</option><option value="cpu">Только CPU</option></select></label><small>Vulkan ускоряет распознавание нот. Разделение партий в этом режиме выполняет CPU.</small><label>Режим<select id="separation"><option value="stems">Разделить инструменты · до 6 дорожек</option><option value="rhythm">Рок · ритм-гитара и другие партии</option><option value="quick">Одна гитара · быстро</option></select></label><div class="toolGrid"><label>Темп BPM<input type="number" id="audioBpm" min="30" max="300" placeholder="Автоматически"></label><label>Порог распознавания<select id="accuracy"><option value="normal">Средний</option><option value="high">Меньше лишних нот</option><option value="low">Больше тихих нот</option></select></label></div><small>Черновик 4/4, сетка 1/16. Проверьте темп, аккорды и аппликатуры на слух.</small><p id="progressText"></p>',()=>{
+ panel('Ноты из аудио и видео','<p>Сначала распознаем 30 секунд. Послушайте результат и решите, продолжать ли разбор. Короткие записи откроются сразу.</p><label>Вычисления<select id="processor"><option value="auto">Авто · тест скорости</option><option value="dml">DirectML</option><option value="vulkan">Vulkan + CPU</option><option value="cpu">Только CPU</option></select></label><small>Vulkan ускоряет распознавание нот. Разделение партий в этом режиме выполняет CPU.</small><label>Режим<select id="separation"><option value="rhythm">Авто · разделение и коррекция риффов Riff v4</option><option value="stems">Соло · разделить без коррекции риффов</option><option value="quick">Одна гитара · быстро</option></select></label><label>Разобрать<select id="audioLength"><option value="full">Всю запись</option><option value="120">Первые 2 минуты</option></select></label><div class="toolGrid"><label>Темп BPM<input type="number" id="audioBpm" min="30" max="300" placeholder="Автоматически"></label><label>Порог распознавания<select id="accuracy"><option value="normal">Средний</option><option value="high">Меньше лишних нот</option><option value="low">Больше тихих нот</option></select></label></div><small>Для быстрых низких риффов с ударными автоматически уточняем темп и высоту нот. Для соло можно отключить коррекцию.</small><p id="progressText"></p>',()=>{
   studio.querySelector('.primary').disabled=true
   if($('audioPreview')){
    clearPreview()
@@ -531,7 +541,7 @@ function importMedia(){
   $('progressText').textContent='Выбор файла…'
   studio.dataset.busy=crypto.randomUUID()
   for(const field of studio.querySelectorAll('select,input'))field.disabled=true
-  host.postMessage(['transcribe',$('separation').value,$('audioBpm').value||0,$('accuracy').value,$('processor').value,studio.dataset.busy].join('|'))
+  host.postMessage(['transcribe',$('separation').value,$('audioBpm').value||0,$('accuracy').value,$('processor').value,studio.dataset.busy,$('audioLength').value].join('|'))
   return false
  })
  $('processor').value=localStorage.getItem('processor')||'auto'
@@ -562,7 +572,7 @@ if(host)host.addEventListener('message',({data})=>{
  try{
   const s=audioScore(result.result)
   studio.close();load(s,true)
-  message((result.result.device||'Черновик')+' · '+s.tracks.length+' дор. · '+s.tempo+' BPM')
+  message(audioMethod(result.result)+' · '+(result.result.device||'Черновик')+' · '+s.tracks.length+' дор. · '+s.tempo+' BPM')
  }catch(e){errorText(e.message)}
 })
 $('fromSong').onclick=$('mediaStart').onclick=importMedia
