@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import time
 MODE=sys.argv[5] if len(sys.argv)>5 else 'auto'
-USE_GPU=MODE in ('auto','gpu','dml')
+USE_GPU=sys.platform=='win32' and MODE in ('auto','gpu','dml')
 if USE_GPU:
     sys.path.insert(0,str(Path(__file__).resolve().parent/'dml'))
 try:
@@ -74,16 +74,17 @@ class Engine:
         try:
             if time.time()-cache.stat().st_mtime<7*86400:
                 key=cache.read_text().strip()
-                if key in ('CPU','DirectML','Vulkan'):
+                if key in ('CPU','Vulkan') or (USE_GPU and key=='DirectML'):
                     self.start(key)
                     return
         except Exception:pass
-        report(status='Автовыбор · сравниваю CPU, DirectML и Vulkan')
+        backends=('CPU','DirectML','Vulkan') if USE_GPU else ('CPU','Vulkan')
+        report(status='Автовыбор · '+', '.join(backends))
         reference=None
         best=float('inf')
         selected=None
         data=np.random.default_rng(19).normal(0,.12,(5,43844,1)).astype('f')
-        for key in ('CPU','DirectML','Vulkan'):
+        for key in backends:
             try:
                 self.start(key)
                 args=(['StatefulPartitionedCall:1','StatefulPartitionedCall:2'],{self.model.get_inputs()[0].name:data})
@@ -198,7 +199,7 @@ def bpm(y):
     return round(6000/lag)
 
 def convert(path,mode,tempo,threshold,preview=False,first_120=False):
-    ffmpeg=BASE/'ffmpeg.exe'
+    ffmpeg=BASE/('ffmpeg.exe' if sys.platform=='win32' else 'ffmpeg')
     if not ffmpeg.exists():ffmpeg=shutil.which('ffmpeg')
     if not ffmpeg:raise RuntimeError('FFmpeg не найден')
     report(status='Чтение аудио')

@@ -524,7 +524,7 @@ function showPreview(data){
  renderPreview()
 }
 function importMedia(){
- if(!host){alert('Распознавание доступно в приложении Windows');return}
+ if(!host){alert('Распознавание доступно в настольном приложении');return}
  
  panel('Ноты из аудио и видео','<p>Сначала распознаем 30 секунд. Послушайте результат и решите, продолжать ли разбор. Короткие записи откроются сразу.</p><label>Вычисления<select id="processor"><option value="auto">Авто · тест скорости</option><option value="dml">DirectML</option><option value="vulkan">Vulkan + CPU</option><option value="cpu">Только CPU</option></select></label><small>Vulkan ускоряет распознавание нот. Разделение партий в этом режиме выполняет CPU.</small><label>Режим<select id="separation"><option value="rhythm">Авто · разделение и коррекция риффов Riff v4</option><option value="stems">Соло · разделить без коррекции риффов</option><option value="quick">Одна гитара · быстро</option></select></label><label>Разобрать<select id="audioLength"><option value="full">Всю запись</option><option value="120">Первые 2 минуты</option></select></label><div class="toolGrid"><label>Темп BPM<input type="number" id="audioBpm" min="30" max="300" placeholder="Автоматически"></label><label>Порог распознавания<select id="accuracy"><option value="normal">Средний</option><option value="high">Меньше лишних нот</option><option value="low">Больше тихих нот</option></select></label></div><small>Для быстрых низких риффов с ударными автоматически уточняем темп и высоту нот. Для соло можно отключить коррекцию.</small><p id="progressText"></p>',()=>{
   studio.querySelector('.primary').disabled=true
@@ -544,7 +544,9 @@ function importMedia(){
   host.postMessage(['transcribe',$('separation').value,$('audioBpm').value||0,$('accuracy').value,$('processor').value,studio.dataset.busy,$('audioLength').value].join('|'))
   return false
  })
+ if(host.platform==='linux')$('processor').querySelector('[value=dml]').remove()
  $('processor').value=localStorage.getItem('processor')||'auto'
+ if(!$('processor').value)$('processor').value='auto'
  $('processor').onchange=()=>localStorage.setItem('processor',$('processor').value)
  studio.querySelector('.primary').textContent='Выбрать файл…'
 }
@@ -851,4 +853,4 @@ register('Окно','windowHome','Главная страница',startPage)
 register('Окно','windowNext','Следующая вкладка · Ctrl+Tab',()=>activateDoc(documentsList[(documentsList.indexOf(currentDoc)+1)%documentsList.length]))
 register('Окно','windowClose','Закрыть вкладку · Ctrl+W',()=>closeDoc(currentDoc))
 register('Справка','shortcutsHelp','Горячие клавиши',()=>panel('Горячие клавиши','<p>Пробел — играть или приостановить</p><p>Стрелки — выбрать ноту · 0–9 — ввести лад</p><p>Ctrl+O — открыть партитуры · Ctrl+S — сохранить</p><p>Ctrl+Tab — сменить вкладку · Ctrl+W — закрыть</p><p>Ctrl+Z — отменить · Ctrl+Y — повторить</p><p>Ctrl+E — все команды</p>'))
-register('Справка','aboutApp','О Guitar Noob X',()=>panel('Guitar Noob X','<p>Редактор партитур и табулатур для Windows</p><p>Нотная запись и воспроизведение — alphaTab.</p><p>Гитары — Meta Open Sound. Бас — FreePats Yamaha RBX.</p>'))
+register('Справка','aboutApp','О Guitar Noob X',()=>panel('Guitar Noob X','<p>Редактор партитур и табулатур для Windows и Linux</p><p>Нотная запись и воспроизведение — alphaTab.</p><p>Гитары — Meta Open Sound. Бас — FreePats Yamaha RBX.</p>'))

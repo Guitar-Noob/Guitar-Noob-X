@@ -1131,7 +1131,7 @@ function setupLibrary(bridge){
   if(data.audio)return
   if(data.reset)files.clear()
   for(const f of data.items||[]){
-   const sep=f.path.lastIndexOf('\\'),dot=f.path.lastIndexOf('.')
+   const sep=Math.max(f.path.lastIndexOf('\\'),f.path.lastIndexOf('/')),dot=f.path.lastIndexOf('.')
    const ext=f.path.slice(dot+1).toLowerCase()
    files.set(f.path,{...f,ext,name:f.path.slice(sep+1,dot),folder:f.path.slice(0,sep),type:ext.startsWith('gp')?'gp':ext==='capx'?'capx':'xml'})
   }

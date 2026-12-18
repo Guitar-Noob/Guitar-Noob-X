@@ -1,8 +1,17 @@
 # 🎸 Guitar Noob X: сводка проекта
 
-Обновлено 16 декабря 2026 года. Рабочая ветка `main`. Репозиторий организации публичный.
+Обновлено 18 декабря 2026 года. Рабочая ветка `main`. Репозиторий организации публичный.
 
 ## Где остановились
+
+### [Windows x64 и Linux x86-64 v1.4.0](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.4.0) · 18 декабря
+
+Оба установщика предлагают English по умолчанию и Русский. Язык редактора пока русский. Windows использует WebView2, Linux — PySide6 и Qt WebEngine с локальной схемой gnx и QWebChannel. Общие исходники в public и audio. Для сборки см. [Linux](linux/README.md) и installer/build.ps1. Локальная папка GuitarNoobX-Desktop не является установленным релизом.
+
+Проверены сборка Windows и тесты preview-test.cjs и library-test.cjs. В Ubuntu 26.04 под WSL2 установили Linux .run в изолированный HOME без sudo, отдельно проверили переключение языка, запуск Qt, отрисовку демо и готовность плеера, открытие GP, сохранение копии и анализ звука на CPU. В тестовой среде недостающие системные библиотеки подключены из локально распакованных пакетов Ubuntu. Физическая звуковая карта, аппаратный Vulkan, SteamOS и чистая установка Windows не проверены. Linux сканирует домашний каталог, печать сохраняет PDF, DirectML доступен только на Windows.
+
+- SHA-256 Windows — 2deb695263181204994b603456ffbfdb843fbf2dc410e9aba3ad34ac965c0262
+- SHA-256 Linux — f6b8ce83eedc25849185416e4afc912810341f8e0f8c0832366fd118a43abb57
 
 ### [Windows x64 v1.3.0](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.3.0) · 16 декабря
 
