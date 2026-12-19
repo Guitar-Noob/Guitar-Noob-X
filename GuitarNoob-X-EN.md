@@ -2,15 +2,15 @@
 
 **A free guitar tablature and score editor for Windows and Linux x86-64.** Open and edit scores, practice riffs with sampled guitar sounds, and turn local MP3 or MP4 recordings into editable drafts.
 
-[Official website](https://guitar-noob.github.io/) · [Windows and Linux downloads](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.4.0) · [Русский README](README.md)
+[Official website](https://guitar-noob.github.io/) · [Windows and Linux downloads](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.5.0) · [Русский README](README.md)
 
 ## Windows and Linux x86-64
 
-Both installers offer English (default) and Russian. The editor UI is in Russian. For Linux, download the .run asset and see [Linux installation](linux/README.md).
+Both installers offer English (default) and Russian. The editor uses the installer language. Switch languages on the home screen or in View. If scores are open, the change takes effect on the next launch. For Linux, download the .run asset and see [Linux installation](linux/README.md).
 
 ## Quick start
 
-1. Download `Guitar-Noob-X-Setup-1.4.0-x64.exe` from the Windows release. This is a preview build.
+1. Download `Guitar-Noob-X-Setup-1.5.0-x64.exe` from the Windows release. This is a preview build.
 2. Run the installer. It bundles .NET; an internet connection may be needed if WebView2 is missing.
 3. Press **Ctrl+O** to open a score. Select a passage, enable looping, and slow the tempo to practice.
 
@@ -39,7 +39,7 @@ The app can choose a supported backend automatically or run on the CPU. DirectML
 
 ## Installer verification
 
-The archived checks below do not cover version 1.4.0.
+The archived checks below do not cover version 1.5.0.
 
 Use the [download page](https://guitar-noob.github.io/download.html) to compare your installer's SHA-256 locally. A matching hash shows that your file matches the scanned build; it does not establish that a file is safe.
 

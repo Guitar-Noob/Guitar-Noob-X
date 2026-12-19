@@ -8,7 +8,7 @@ uv python install 3.12 --no-bin
 py=$(uv python find --managed-python 3.12)
 stage=$(mktemp -d "$HOME/.cache/gnx-build-XXXXXXXX")
 trap 'if [[ "$stage" == "$HOME"/.cache/gnx-build-* ]];then rm -rf -- "$stage";fi' EXIT
-out=dist/Guitar-Noob-X-Setup-1.4.0-linux-x86_64.run
+out=dist/Guitar-Noob-X-Setup-1.5.0-linux-x86_64.run
 mkdir -p "$stage/www/lib" "$stage/audio" dist
 cp -a "$(realpath "$(dirname "$(dirname "$py")")")" "$stage/python"
 uv pip install --python "$py" --target "$stage/site" PySide6==6.9.3 numpy==2.2.6 onnxruntime==1.24.4 imageio-ffmpeg==0.6.0
@@ -17,6 +17,7 @@ mv "$stage"/site/imageio_ffmpeg/binaries/ffmpeg-linux* "$stage/audio/ffmpeg"
 chmod +x "$stage/audio/ffmpeg"
 cp audio/{convert.py,vk_pitch.py,rhythm.py,riff_pitch.py,head.bin,head.param,features.onnx,pitch.onnx,separate.onnx} "$stage/audio"
 cp public/* "$stage/www/"
+"$py" tools/localize.py "$stage"
 lib=node_modules/@coderline/alphatab
 cp -r "$lib"/dist/{alphaTab.min.js,font,soundfont} "$lib"/LICENSE* "$stage/www/lib/"
 cp linux/{main.py,install.py,README.md} "$stage/"

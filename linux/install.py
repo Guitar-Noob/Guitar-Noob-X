@@ -10,7 +10,8 @@ target = stage.parent/'GuitarNoobX'
 desktop = Path(os.environ.get('XDG_DATA_HOME') or Path.home()/'.local/share')/'applications/guitar-noob-x.desktop'
 
 
-def install():
+def install(language="en"):
+    (stage/"language.txt").write_text(language, encoding="utf8")
     if target.is_symlink() or (target.exists() and not (target/'.gnx-install').is_file()):
         raise FileExistsError(target)
     desktop.parent.mkdir(parents=True, exist_ok=True)
@@ -57,7 +58,7 @@ def gui():
     from PySide6.QtGui import QIcon
     app = QApplication([])
     win = QDialog()
-    win.setWindowTitle('Guitar Noob X 1.4.0')
+    win.setWindowTitle('Guitar Noob X 1.5.0')
     win.setWindowIcon(QIcon(str(stage/'icon.png')))
     layout = QVBoxLayout(win)
     layout.setContentsMargins(30,25,30,25)
@@ -66,7 +67,7 @@ def gui():
         QLabel{color:#fff6e8;font-size:15px} QComboBox,QPushButton{padding:10px;font-size:16px}
         QPushButton{background:#ff694a;color:#181618;border-radius:7px;font-weight:bold}""")
     layout.addWidget(QLabel('<h2>Guitar Noob <font color="#ff694a">X</font></h2>'))
-    layout.addWidget(QLabel('Setup language  /  Язык установки'))
+    layout.addWidget(QLabel('Language  /  Язык'))
     lang = QComboBox()
     lang.addItems(['English','Русский'])
     layout.addWidget(lang)
@@ -77,8 +78,8 @@ def gui():
     layout.addWidget(action)
 
     def translate():
-        text.setText(('Install for this user. The editor is in Russian.',
-                      'Установка для текущего пользователя. Редактор на русском.')[lang.currentIndex()]
+        text.setText(('Install for this user. The editor will open in English.',
+                      'Для текущего пользователя. Редактор откроется на русском.')[lang.currentIndex()]
                      +'\n'+str(target))
         action.setText(('Install','Установить')[lang.currentIndex()])
 
@@ -89,7 +90,7 @@ def gui():
         return 0
     ru = lang.currentIndex()
     try:
-        backup = install()
+        backup = install('ru' if ru else 'en')
     except OSError as exc:
         QMessageBox.critical(None,('Setup failed','Ошибка установки')[ru],str(exc))
         return 1

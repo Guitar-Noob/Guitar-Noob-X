@@ -23,6 +23,8 @@ Get-SetupAsset boot.exe 'https://go.microsoft.com/fwlink/?linkid=2124703'
 if(!(Test-Path 'GuitarNoobX-Desktop/audio/features.onnx')){throw 'Run the root build.ps1 first'}
 Copy-Item audio/convert.py,audio/rhythm.py,audio/riff_pitch.py,audio/vk_pitch.py -Destination GuitarNoobX-Desktop/audio -Force
 Copy-Item public/* GuitarNoobX-Desktop/www -Force
+python tools/localize.py GuitarNoobX-Desktop
+if($LASTEXITCODE){throw 'English localization failed'}
 dotnet publish Desktop -r win-x64 -c Release --self-contained true -o Desktop/obj/setupapp
 if($LASTEXITCODE){throw 'Publish failed'}
 $options=@('/Qp')

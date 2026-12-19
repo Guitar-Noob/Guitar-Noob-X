@@ -6,6 +6,8 @@ dotnet publish Desktop -c Release -o GuitarNoobX-Desktop --no-self-contained
 if($LASTEXITCODE){throw 'Build failed'}
 New-Item -ItemType Directory -Force GuitarNoobX-Desktop/www/lib | Out-Null
 Copy-Item public/* GuitarNoobX-Desktop/www -Force
+python tools/localize.py GuitarNoobX-Desktop
+if($LASTEXITCODE){throw 'English localization failed'}
 $lib='node_modules/@coderline/alphatab'
 Copy-Item "$lib/dist/alphaTab.min.js","$lib/dist/font","$lib/dist/soundfont" GuitarNoobX-Desktop/www/lib -Recurse -Force
 Copy-Item "$lib/LICENSE*" GuitarNoobX-Desktop/www/lib

@@ -34,19 +34,19 @@ internal sealed class AudioImport
         var args=request.Split('|');
         var id=args.Length>5?args[5]:"";
         if(active!=null){
-            web.PostWebMessageAsJson(JsonSerializer.Serialize(new {job=id,audio=new {error="Предыдущий анализ ещё завершается. Повторите через секунду."}}));
+            web.PostWebMessageAsJson(JsonSerializer.Serialize(new {job=id,audio=new {error=Program.L("The last analysis is still finishing. Try again in a second.","Предыдущий анализ ещё завершается. Повторите через секунду.")}}));
             return;
         }
         job=id;
         if(args.Length<4||!int.TryParse(args[2],out var tempo)||tempo<0||tempo>400)return;
-        using var dlg=new OpenFileDialog{Filter="Аудио и видео|*.mp3;*.mp4;*.m4a;*.wav;*.flac;*.ogg;*.webm;*.mov"};
+        using var dlg=new OpenFileDialog{Filter=Program.L("Audio and video","Аудио и видео")+"|*.mp3;*.mp4;*.m4a;*.wav;*.flac;*.ogg;*.webm;*.mov"};
         if(dlg.ShowDialog(owner)!=DialogResult.OK){Send(new {cancelled=true});return;}
         string root=Path.Combine(AppContext.BaseDirectory,"audio");
         var start=new ProcessStartInfo(Path.Combine(root,"python.exe")){
             UseShellExecute=false,RedirectStandardInput=true,StandardInputEncoding=new UTF8Encoding(false),RedirectStandardOutput=true,RedirectStandardError=true,
             CreateNoWindow=true,StandardOutputEncoding=Encoding.UTF8,WorkingDirectory=root
         };
-        start.ArgumentList.Add(Path.Combine(root,"convert.py"));
+        start.ArgumentList.Add(Path.Combine(root,Program.L("convert_en.py","convert.py")));
         start.ArgumentList.Add(dlg.FileName);
         start.ArgumentList.Add(args[1] is "stems" or "rhythm" ? args[1] : "quick");
         start.ArgumentList.Add(tempo.ToString());
@@ -74,7 +74,7 @@ internal sealed class AudioImport
             var detail=await errors;
             if(!finished){
                 if(proc.ExitCode==-1||detail.Length==0)Send(new {cancelled=true});
-                else Send(new {error="Ошибка анализа. "+detail.Substring(Math.Max(0,detail.Length-280))});
+                else Send(new {error=Program.L("Analysis failed. ","Ошибка анализа. ")+detail.Substring(Math.Max(0,detail.Length-280))});
             }
         }catch(Exception ex){Cancel();Send(new {error=ex.Message});}
         finally{awaitingApproval=false;active=null;}

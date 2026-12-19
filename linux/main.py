@@ -20,7 +20,16 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 
 ROOT = Path(__file__).resolve().parent
 WWW = ROOT / 'www'
-URL = 'gnx://editor/index.html'
+PREFERENCE = ROOT / 'language.txt'
+EN = not PREFERENCE.exists() or PREFERENCE.read_text().strip() != 'ru'
+
+
+def ui(en, ru):
+    return en if EN else ru
+
+
+def editor_url():
+    return 'gnx://editor/' + ui('index.en.html', 'index.html')
 EXT = '.gp .gp3 .gp4 .gp5 .gpx .musicxml .mxl .xml .capx'.split()
 LIMIT = 64_000_000
 
@@ -49,7 +58,7 @@ class Offline(QWebEngineUrlRequestInterceptor):
 
 class Page(QWebEnginePage):
     def acceptNavigationRequest(self, url, kind, main):
-        return main and url.toString() == URL
+        return main and url.toString() == editor_url()
 
 
 def scan(home, stop, send):
@@ -111,7 +120,7 @@ class Bridge(QObject):
         if path.suffix.lower() not in EXT or not path.is_file():
             return
         if path.stat().st_size > LIMIT:
-            raise ValueError('Файл больше 64 МБ')
+            raise ValueError(ui('File exceeds 64 MB','Файл больше 64 МБ'))
         data = base64.b64encode(path.read_bytes()).decode()
         self.originals.add(path)
         self.view.page().runJavaScript(f"openNative('{data}',{json.dumps(path.name)})")
@@ -122,8 +131,8 @@ class Bridge(QObject):
             name, extension, encoded = 'Guitar Noob X', '.mid', msg[5:]
         else:
             _, title, encoded = msg.split('|', 2)
-            name, extension = Path(title).name + ' - копия', '.gp'
-        file, _ = QFileDialog.getSaveFileName(self.view, 'Сохранить', name + extension,
+            name, extension = Path(title).name + ui(' - copy',' - копия'), '.gp'
+        file, _ = QFileDialog.getSaveFileName(self.view, ui('Save','Сохранить'), name + extension,
                                                f'(*{extension})')
         if not file:
             return
@@ -131,9 +140,9 @@ class Bridge(QObject):
         if not path.suffix:
             path = path.with_suffix(extension)
             if path.exists():
-                raise ValueError('Выберите другое имя файла.')
+                raise ValueError(ui('Choose another file name.','Выберите другое имя файла.'))
         if path.resolve() in self.originals or path.suffix.lower() != extension:
-            raise ValueError('Выберите новое имя с расширением ' + extension)
+            raise ValueError(ui('Choose a new name ending in ','Выберите новое имя с расширением ') + extension)
         with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
             try:
                 f.write(base64.b64decode(encoded, validate=True))
@@ -145,22 +154,22 @@ class Bridge(QObject):
             self.originals.add(path.resolve())
             self.view.page().runJavaScript(f'savedTab({json.dumps(path.name)})')
         else:
-            self.view.page().runJavaScript("message('MIDI сохранён')")
+            self.view.page().runJavaScript(ui("message('MIDI saved')","message('MIDI сохранён')"))
 
     def transcribe(self, args):
         _, mode, tempo, sensitivity, backend, job, length = args
         if self.proc:
-            self.emit(job=job, audio=dict(error='Предыдущий анализ ещё завершается'))
+            self.emit(job=job, audio=dict(error=ui('The previous analysis is still finishing','Предыдущий анализ ещё завершается')))
             return
-        file, _ = QFileDialog.getOpenFileName(self.view, 'Аудио и видео', '',
+        file, _ = QFileDialog.getOpenFileName(self.view, ui('Audio and video','Аудио и видео'), '',
                     'Media (*.mp3 *.mp4 *.wav *.ogg *.m4a *.flac *.webm *.mov);;All (*)')
         if not file:
             self.emit(job=job, audio=dict(cancelled=True))
             return
         gate = {'low':'.27','high':'.50'}.get(sensitivity, '.34' if mode == 'rhythm' else '.38')
         if mode not in ('quick','stems','rhythm') or backend not in ('auto','vulkan','cpu'):
-            raise ValueError('Неизвестный режим')
-        argv = [str(ROOT/'audio/convert.py'),file,mode,str(int(tempo)),gate,backend,'--preview']
+            raise ValueError(ui('Unknown mode','Неизвестный режим'))
+        argv = [str(ROOT/'audio'/ui('convert_en.py','convert.py')),file,mode,str(int(tempo)),gate,backend,'--preview']
         if length == '120':
             argv.append('--first-120')
         self.job = job
@@ -189,7 +198,7 @@ class Bridge(QObject):
             read()
             self.proc = None
             if not complete:
-                self.emit(job=job, audio=dict(error='Анализ прерван'))
+                self.emit(job=job, audio=dict(error=ui('Analysis interrupted','Анализ прерван')))
             proc.deleteLater()
 
         proc.readyReadStandardOutput.connect(read)
@@ -199,10 +208,18 @@ class Bridge(QObject):
 
     @Slot(str)
     def post(self, msg):
-        if self.view.url().toString() != URL:
+        global EN
+        if self.view.url().toString() != editor_url():
             return
         try:
-            if msg in ('dirty','clean'):
+            if msg in ('language|en|now','language|ru|now','language|en|later','language|ru|later'):
+                _, lang, when = msg.split('|')
+                PREFERENCE.write_text(lang, encoding='utf8')
+                if when == 'now' and not self.dirty:
+                    self.stop.set()
+                    EN = lang == 'en'
+                    self.view.load(QUrl(editor_url()))
+            elif msg in ('dirty','clean'):
                 self.dirty = msg == 'dirty'
             elif msg.startswith('caption|'):
                 self.view.setWindowTitle(msg[8:])
@@ -221,8 +238,8 @@ class Bridge(QObject):
                 self.stop.set()
                 self.emit(stopped=True)
             elif msg == 'open':
-                files, _ = QFileDialog.getOpenFileNames(self.view,'Открыть','',
-                    'Партитуры ('+' '.join('*'+e for e in EXT)+');;All (*)')
+                files, _ = QFileDialog.getOpenFileNames(self.view,ui('Open','Открыть'),'',
+                    ui('Scores (','Партитуры (')+' '.join('*'+e for e in EXT)+');;All (*)')
                 for path in files:
                     self.open(path)
             elif msg.startswith('score|') and msg[6:] in self.library:
@@ -245,7 +262,7 @@ class Bridge(QObject):
 class Window(QWebEngineView):
     def closeEvent(self, event):
         if self.bridge.dirty and QMessageBox.question(self,'Guitar Noob X',
-                'Закрыть без сохранения?',defaultButton=QMessageBox.StandardButton.No
+                ui('Close without saving?','Закрыть без сохранения?'),defaultButton=QMessageBox.StandardButton.No
                 ) != QMessageBox.StandardButton.Yes:
             event.ignore()
             return
@@ -306,7 +323,7 @@ def start():
     """)
     page.scripts().insert(script)
     page.printRequested.connect(lambda: save_pdf(view))
-    view.load(QUrl(URL))
+    view.load(QUrl(editor_url()))
     return app, view
 
 
