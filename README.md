@@ -8,6 +8,8 @@
 
 [macOS 13+ · предварительная версия 1.6.3](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.3) для Apple Silicon и Intel. Запуск на Mac ещё не проверен. Подписи Developer ID и нотариальной проверки Apple нет.
 
+[Desktop 1.7.0 для Windows](native/README.md) · Предварительная версия на Rust, Tauri и React устанавливается отдельно. [Скачать](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.7.0-preview).
+
 ## Windows и Linux x86-64
 
 В обоих установщиках доступны English (по умолчанию) и Русский. Выбранный язык применяется и в редакторе. На главной и в меню «Вид» можно переключить язык. Если открыты вкладки, выбор применяется при следующем запуске. Для Linux скачайте файл .run из релиза и следуйте [инструкции](linux/README.md).

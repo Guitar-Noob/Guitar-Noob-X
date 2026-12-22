@@ -1,0 +1,41 @@
+#desktop{display:contents}
+.desk{display:grid;grid-template-columns:234px minmax(0,1fr);height:100%;font-size:14px;background:#26262b}
+.desk button,.filters,.places,.paging,.identity,.deskTop{display:flex;align-items:center;gap:10px}
+.desk button{height:36px;padding:0 12px}
+.desk button:hover{background:#414147}
+.desk .rail{display:flex;flex-direction:column;background:#1c1c20;border-right:1px solid #151517;padding:18px 12px 14px;gap:4px}
+.desk .identity{font-size:18px;font-weight:650;gap:6px;padding-left:8px;margin:4px 0 22px}
+.desk .identity svg{color:#ff8167;width:26px;height:26px;margin-right:3px}
+.desk .rail>small{margin:19px 12px 5px;color:#b4aeb1;letter-spacing:.055em}
+.desk #startOpen{background:#aa432f;color:#fff;font-weight:600;margin-bottom:5px}
+.desk .filters input::placeholder{color:#bcb5b7}
+.desk #startOpen:hover{background:#c8543e}
+.desk #homeTuner,.desk #example{background:transparent;border:0;color:inherit;padding:0 12px}
+.desk #homeTuner:hover,.desk #example:hover{background:#38383e}
+.desk #changeLanguage{color:#f5aa99}
+.desk .workspace{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:0;padding:18px 24px 0}
+.deskTop h1{font-size:23px;letter-spacing:-.5px;margin:4px 0}
+.deskTop #resume{color:#ffc1ad;max-width:60%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.desk .places{border-bottom:1px solid #45454c;gap:4px}
+.desk .places button{height:41px;color:#d6cfd0;border-radius:3px 3px 0 0}
+.desk .places [aria-pressed=true]{color:#ffac9b;box-shadow:inset 0 -2px #ff795d}
+.desk .pane{flex:1;min-height:0}
+.desk .scores{display:flex;height:100%;flex-direction:column}
+.desk .filters{position:relative;padding:16px 0}
+.desk .filters>svg{position:absolute;left:10px;color:#bdbbc0}
+.desk .filters input,.desk .filters select{background:#1e1e22;border-color:#47474c;height:35px;border-radius:5px}
+.desk .filters input{flex:1;padding-left:35px}
+.desk .filters button{background:#413a3d}
+.desk .fileList,.desk .recent{overflow:auto}
+.desk .fileList{flex:1;min-height:0;border:1px solid #404046;border-radius:6px;background:#222226}
+.desk .fileList>button{display:grid;grid-template-columns:66px minmax(0,1fr) 110px;width:100%;text-align:left;height:54px;border-bottom:1px solid #35353b;gap:14px;border-radius:0}
+.desk .fileList b{background:#493631;color:#ffc3ae;font:600 12px Consolas,monospace;padding:5px 0;border-radius:4px;text-align:center}
+.desk .fileList strong,.desk .fileList small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk .fileList strong{font-weight:600}
+.desk .fileList small,.desk .fileList time,.desk .paging,.desk .fileList p{font-size:12px;color:#bdb7bb}
+.desk .fileList time{text-align:right}
+.desk .fileList p{padding:24px;text-align:center}
+.desk .paging{height:45px}
+.desk .paging button{font-size:22px}
+.desk .recent{padding-top:12px}
+.desk #homeMsg{margin:0}

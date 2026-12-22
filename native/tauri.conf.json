@@ -1,0 +1,15 @@
+{
+  "productName": "Guitar Noob X",
+  "version": "1.7.0",
+  "identifier": "io.github.guitar-noob.studio",
+  "build": {"frontendDist":"ui"},
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{"title":"Guitar Noob X","width":1340,"height":860,"minWidth":900,"minHeight":640,"maximized":true,"dragDropEnabled":false}],
+    "security": {
+      "assetProtocol":{"enable":true,"scope":["$RESOURCE/www/acoustic.sf2"]},
+      "capabilities":[{"identifier":"studio","windows":["main"],"permissions":["core:event:allow-listen","core:event:allow-unlisten"]}]
+    }
+  },
+  "bundle": {"active":false,"icon":["../Desktop/GuitarNoob.ico"]}
+}

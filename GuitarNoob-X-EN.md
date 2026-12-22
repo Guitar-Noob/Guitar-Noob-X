@@ -16,6 +16,8 @@ Choose Tuner on the home screen or under Tools. Pick an instrument and tuning, t
 
 Select the sampled bank in the Track panel. Jazz Combo, Twin Clean, Muted, British Crunch and High Gain use [FreePats FSBS Direct](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) (CC0). The amp and speaker filters are rendered during packaging. Finger and pick bass use [FreePats Yamaha RBX](https://github.com/freepats/electric-bass-YR) (CC0) with two modeled velocity layers. EQ and delay presets still affect the full mix.
 
+[Windows Desktop 1.7.0](native/README.md) · The Rust, Tauri and React preview installs separately. [Download](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.7.0-preview).
+
 ## Windows and Linux x86-64
 
 Both installers offer English (default) and Russian. The editor uses the installer language. Switch languages on the home screen or in View. If scores are open, the change takes effect on the next launch. For Linux, download the .run asset and see [Linux installation](linux/README.md).

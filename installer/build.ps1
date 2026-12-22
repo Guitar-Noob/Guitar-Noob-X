@@ -1,4 +1,4 @@
-param([switch]$SmokeTest)
+param([switch]$SmokeTest,[switch]$RustDesktop)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $stage='Desktop/obj/installer'
@@ -25,9 +25,13 @@ Copy-Item audio/convert.py,audio/rhythm.py,audio/riff_pitch.py,audio/vk_pitch.py
 Copy-Item public/* GuitarNoobX-Desktop/www -Force
 python tools/localize.py GuitarNoobX-Desktop
 if($LASTEXITCODE){throw 'English localization failed'}
-dotnet publish Desktop -r win-x64 -c Release --self-contained true -o Desktop/obj/setupapp
-if($LASTEXITCODE){throw 'Publish failed'}
 $options=@('/Qp')
+if($RustDesktop){
+ $options+='/DRustDesktop'
+}else{
+ dotnet publish Desktop -r win-x64 -c Release --self-contained true -o Desktop/obj/setupapp
+ if($LASTEXITCODE){throw 'Publish failed'}
+}
 if($SmokeTest){$options+=@('/DSmokeTest','/Ftest-setup')}
 & "$stage/compiler/tools/ISCC.exe" @options installer/setup.iss
 if($LASTEXITCODE){throw 'Installer compilation failed'}

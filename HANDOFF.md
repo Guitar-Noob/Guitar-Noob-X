@@ -4,11 +4,15 @@
 
 ## Где остановились
 
-### Локальная доработка после 1.6.2 · тюнер
+### Windows Desktop 1.7.0 preview · Rust + React
 
-Тюнер открывается с главной страницы и из меню «Инструменты». Код в public/tuner.js, доступ к аудиовходу через getUserMedia. В Linux и macOS запрос Qt ограничен страницей редактора, в macOS добавлено NSMicrophoneUsageDescription. Перевод входит в tools/localize.py. В локальной папке GuitarNoobX-Desktop обновлены файлы интерфейса, открытое окно нужно перезапустить. Релизы и сайт этой доработки пока не содержат.
+Ветка main содержит код native/ для Windows x64. Сборка через native/build.ps1 и Inno Setup с ключом /DRustDesktop. Использованы Rust GNU и WinLibs GCC MSVCRT из Desktop/obj/mingw64/bin. С LLVM MinGW сборочный скрипт Tauri падал. GNU ld предупреждает о двух манифестах, при этом EXE запускается. На ПК установлена отдельная версия с русским интерфейсом и ярлыком Guitar Noob X Desktop. Проверены поиск файлов, виртуальный микрофон, эталон, демо, проигрывание и переход между вкладками в установленном EXE. SHA-256 установщика b8d87dd79557ef4ed41027d00933cb3ce3ae1adaf36c5f5bf49af5ccd426816d.
 
-Проверки — node tuner-test.cjs, node language-test.cjs, запрос разрешения и виртуальный вход Qt в WSL. Физический микрофон, системный диалог WebView2 и запуск на Mac не проверялись.
+Rust управляет файлами, окном и процессом анализа. React отвечает за главную, библиотеку и вкладки. Логика нотного редактора, микшер и тюнер ещё используют общие JS и alphaTab. Распознавание выполняется через Python. Профиль отдельный. Проверить живой микрофон и сквозную генерацию в Desktop. Linux и macOS остаются на Qt.
+
+### [1.6.3](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.3) · опубликована
+
+Тюнер на главной и в меню инструментов. Эталон, гриф и окно строя используют public/strings.bin с записями Meta и FreePats. Пересборка через audio/build_references.py. Проверены tuner-test.cjs, language-test.cjs, виртуальный микрофон Qt, контрольные суммы всех восьми файлов GitHub и страницы сайта. Версии macOS предварительные, запуск на Mac пока не проверен.
 
 ### [macOS 1.6.2](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.2) · опубликована как предварительная версия
 

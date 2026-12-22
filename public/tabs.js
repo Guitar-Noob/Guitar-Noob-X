@@ -7,6 +7,13 @@ function syncTabs(){
  if(currentDoc)currentDoc.dirty=dirty
  host?.postMessage(anyDirty()?'dirty':'clean')
  host?.postMessage('caption|'+(currentDoc?tabName(currentDoc)+' — ':'')+'Guitar Noob X')
+ if(host?.renderTabs){
+  host.renderTabs(documentsList.map(doc=>({
+   name:tabName(doc),active:doc===currentDoc,dirty:doc.dirty,
+   select:()=>activateDoc(doc),close:()=>closeDoc(doc)
+  })),startPage)
+  return
+ }
  strip.replaceChildren()
  for(const d of documentsList){
   const group=document.createElement('div')

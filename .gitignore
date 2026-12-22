@@ -31,3 +31,7 @@ audio/head.param
 GuitarNoobX-Desktop/
 /dist/
 tools/__pycache__/
+
+/native/target/
+/native/gen/
+/native/ui/
