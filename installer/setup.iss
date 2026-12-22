@@ -1,8 +1,8 @@
 ﻿[Setup]
 AppId={{5737D280-46D7-4C77-850C-F8E9E9951995}
 AppName=Guitar Noob X
-AppVersion=1.6.0
-VersionInfoVersion=1.6.0.0
+AppVersion=1.6.3
+VersionInfoVersion=1.6.3.0
 AppPublisher=Guitar-Noob
 AppPublisherURL=https://github.com/Guitar-Noob/Guitar-Noob-X
 DefaultDirName={localappdata}\Programs\Guitar Noob X
@@ -18,7 +18,7 @@ ShowLanguageDialog=yes
 LanguageDetectionMethod=none
 UsePreviousLanguage=no
 OutputDir=..\dist
-OutputBaseFilename=Guitar-Noob-X-Setup-1.6.0-x64
+OutputBaseFilename=Guitar-Noob-X-Setup-1.6.3-x64
 SetupIconFile=..\Desktop\GuitarNoob.ico
 UninstallDisplayIcon={app}\Guitar Noob X.exe
 Compression=zip/3

@@ -1,4 +1,4 @@
-# Guitar Noob X 1.6.2 for macOS
+# Guitar Noob X 1.6.3 for macOS
 
 Local preview for macOS 13 or newer. Pick the arm64 ZIP for Apple Silicon or x86_64 for Intel. Compare the archive with its adjacent checksum using `shasum -a 256 -c <archive>.sha256`. Unzip and move Guitar Noob X.app to Applications. English is the first choice on the initial language screen. The editor stores settings under `~/Library/Application Support/Guitar Noob X`.
 

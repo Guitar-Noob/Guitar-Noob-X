@@ -10,7 +10,7 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = '1.6.2'
+VERSION = '1.6.3'
 CACHE = Path.home()/'.cache/gnx-mac'
 APP = Path('Guitar Noob X.app/Contents')
 
@@ -29,7 +29,7 @@ def prepare(res):
     for path in (res/'www').glob('*'):
         if path.name.split('.')[0] not in ('index','app','tabs','studio'):
             continue
-        text = path.read_text(encoding='utf8').replace('1.6.0', VERSION)
+        text = path.read_text(encoding='utf8').replace('1.6.3', VERSION)
         text = text.replace('Windows и Linux','macOS').replace('Windows and Linux','macOS')
         text = text.replace('Ctrl+Tab','Control+Tab').replace('Ctrl+', '⌘')
         path.write_text(text, encoding='utf8')

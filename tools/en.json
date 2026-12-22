@@ -565,5 +565,6 @@
   "Разрешите доступ к микрофону в настройках системы": "Allow microphone access in system settings",
   "Не удалось открыть микрофон": "Could not open the microphone",
   "Выберите другой вход": "Choose another input",
-  "Микрофон недоступен": "Microphone unavailable"
+  "Микрофон недоступен": "Microphone unavailable",
+  "Не удалось загрузить записи струн": "Could not load the recorded strings"
 }

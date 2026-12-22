@@ -91,11 +91,12 @@ function openTuner(){
   selectString(manual)
  }
  function setPreset(){
+  stopReference()
   notes=JSON.parse(preset.value)
   localStorage.setItem('tuner.'+kind.value,preset.value)
   strings.replaceChildren()
   for(let j=-1;j<notes.length;j++){
-   const el=btn(strings,j<0?'Авто':pitchName(notes[j]),'',()=>{manual=j;reset()})
+   const el=btn(strings,j<0?'Авто':pitchName(notes[j]),'',()=>{stopReference();manual=j;reset()})
    el.type='button'
    if(j>=0){
     const number=document.createElement('small')
@@ -106,6 +107,7 @@ function openTuner(){
   manual=-1;reset()
  }
  function setKind(){
+  stopReference()
   const base=kinds[kind.value][1]
   const add=(label,values)=>preset.add(new Option(label,JSON.stringify(values)))
   preset.replaceChildren()
@@ -135,9 +137,12 @@ function openTuner(){
  kind.onchange=setKind;preset.onchange=setPreset;setKind()
  play.onclick=()=>{
   if(active<0)return
-  referencePitch(notes[active])
-  muteUntil=performance.now()+1550
-  samples=[]
+  const program=kind.value==='track'?score.tracks[t].playbackInfo.program:
+   kind.value.startsWith('bass')?33:({nylon:24,acoustic:25,uke:100}[kind.value]??27)
+  referencePitch(notes[active],program,seconds=>{
+   muteUntil=performance.now()+seconds*1000+300
+   samples=[]
+  })
  }
  function measure(freq){
   const now=performance.now()

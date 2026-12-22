@@ -58,7 +58,7 @@ def gui():
     from PySide6.QtGui import QIcon
     app = QApplication([])
     win = QDialog()
-    win.setWindowTitle('Guitar Noob X 1.6.0')
+    win.setWindowTitle('Guitar Noob X 1.6.3')
     win.setWindowIcon(QIcon(str(stage/'icon.png')))
     layout = QVBoxLayout(win)
     layout.setContentsMargins(30,25,30,25)

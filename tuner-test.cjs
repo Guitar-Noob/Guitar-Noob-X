@@ -39,6 +39,26 @@ const server=require('./server.cjs')
   await p.goto('http://127.0.0.1:'+server.address().port)
   await p.click('#homeTuner')
   assert.equal(await p.evaluate(()=>captures.length),0)
+  const timbres=await p.evaluate(async()=>{
+   const outputs=[]
+   for(const [kind,midi] of [['electric',40],['nylon',40],['acoustic',40],['bass',28],['uke',67]]){
+    $('tunerKind').value=kind;$('tunerKind').onchange()
+    $('tunerStrings').children[1].click()
+    $('tunerPlay').click()
+    await referenceBank
+    await new Promise(r=>setTimeout(r,80))
+    const {source}=referenceVoice
+    const audio=source.buffer.getChannelData(0)
+    const expected=440*2**((midi-69)/12)
+    const detect=pitchDetector(source.buffer.sampleRate,4096)
+    const hz=detect(audio.subarray(4800,8896))*source.playbackRate.value
+    outputs.push([kind,1200*Math.log2(hz/expected),audio[4800]])
+   }
+   return outputs
+  })
+  console.log(timbres)
+  assert.equal(new Set(timbres.map(x=>x[2])).size,5)
+  for(const [,cents] of timbres)assert(Math.abs(cents)<10)
   await p.selectOption('#tunerKind','seven')
   assert.equal(await p.locator('#tunerStrings button').count(),8)
   await p.selectOption('#tunerKind','electric')

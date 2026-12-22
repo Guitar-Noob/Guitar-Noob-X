@@ -1,10 +1,10 @@
-# Guitar Noob X 1.6.0 for Linux x86-64
+# Guitar Noob X 1.6.3 for Linux x86-64
 
-[Download the Linux .run installer](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.0) and its .sha256 file. In the download directory run
+[Download the Linux .run installer](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.3) and its .sha256 file. In the download directory run
 
 ```bash
-sha256sum -c Guitar-Noob-X-Setup-1.6.0-linux-x86_64.run.sha256
-bash Guitar-Noob-X-Setup-1.6.0-linux-x86_64.run
+sha256sum -c Guitar-Noob-X-Setup-1.6.3-linux-x86_64.run.sha256
+bash Guitar-Noob-X-Setup-1.6.3-linux-x86_64.run
 ```
 
 Continue only if the checksum matches. Run without sudo. Choose English (default) or Русский, then Install. The editor opens in the selected language. Switch languages on the home screen or via View. Start Guitar Noob X from the applications menu or run `~/.local/opt/GuitarNoobX/guitar-noob-x`. The installer supports `--install` for unattended installation.

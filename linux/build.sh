@@ -8,7 +8,7 @@ uv python install 3.12 --no-bin
 py=$(uv python find --managed-python 3.12)
 stage=$(mktemp -d "$HOME/.cache/gnx-build-XXXXXXXX")
 trap 'if [[ "$stage" == "$HOME"/.cache/gnx-build-* ]];then rm -rf -- "$stage";fi' EXIT
-out=dist/Guitar-Noob-X-Setup-1.6.0-linux-x86_64.run
+out=dist/Guitar-Noob-X-Setup-1.6.3-linux-x86_64.run
 mkdir -p "$stage/www/lib" "$stage/audio" dist
 cp -a "$(realpath "$(dirname "$(dirname "$py")")")" "$stage/python"
 uv pip install --python "$py" --target "$stage/site" PySide6==6.9.3 numpy==2.2.6 onnxruntime==1.24.4 imageio-ffmpeg==0.6.0

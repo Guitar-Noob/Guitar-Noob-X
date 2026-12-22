@@ -614,17 +614,62 @@ const scales={
  'Мажорная пентатоника':[0,2,4,7,9],'Минорная пентатоника':[0,3,5,7,10],
  'Блюз':[0,3,5,6,7,10],'Хроматическая':Array.from({length:12},(_,i)=>i)
 }
-let referenceAudio
-function referencePitch(p){
- referenceAudio??=new AudioContext()
- const ctx=referenceAudio
- ctx.resume()
- const oscillator=ctx.createOscillator(),g=ctx.createGain()
- oscillator.frequency.value=440*2**((p-69)/12)
- oscillator.type='triangle';g.gain.value=.10
- g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+1.25)
- oscillator.connect(g).connect(ctx.destination)
- oscillator.start();oscillator.stop(ctx.currentTime+1.3)
+let referenceAudio,referenceBank,referenceVoice,referenceId=0
+async function loadReferences(){
+ const response=await fetch('strings.bin')
+ if(!response.ok)throw Error()
+ const bytes=await response.arrayBuffer(),v=new DataView(bytes),bank=[]
+ if(v.getUint32(0)!==0x474e5831)throw Error()
+ for(let i=4;i<bytes.byteLength;){
+  const length=v.getUint32(i+8,true)
+  bank.push({program:v.getUint8(i),key:v.getUint8(i+1),rate:v.getUint16(i+2,true),
+   hz:v.getFloat32(i+4,true),pcm:new Int16Array(bytes,i+12,length)})
+  i+=12+length*2
+ }
+ return bank
+}
+function stopReference(){
+ referenceId++
+ if(!referenceVoice)return
+ const {source,gain}=referenceVoice,now=source.context.currentTime
+ gain.gain.cancelScheduledValues(now)
+ gain.gain.setTargetAtTime(0,now,.006)
+ source.stop(now+.035)
+ referenceVoice=null
+}
+studio.addEventListener('close',stopReference)
+async function referencePitch(p,program=score?.tracks[t]?.playbackInfo.program,onStart){
+ stopReference()
+ const id=referenceId
+ try{
+  referenceAudio??=new AudioContext()
+  const ctx=referenceAudio
+  referenceBank??=loadReferences().catch(e=>{referenceBank=null;throw e})
+  const [bank]=await Promise.all([referenceBank,ctx.resume()])
+  if(id!==referenceId)return
+  // Use a clean attack for distorted guitars so overtones do not obscure the pitch.
+  const voice=program===100?100:program>=32&&program<=39?(program===34?34:33):program===24?24:program===25?25:27
+  const take=bank.filter(x=>x.program===voice).reduce((a,b)=>Math.abs(p-a.key)<=Math.abs(p-b.key)?a:b)
+  const buffer=ctx.createBuffer(1,take.pcm.length,take.rate),channel=buffer.getChannelData(0)
+  for(let i=0;i<channel.length;i++)channel[i]=take.pcm[i]/32768
+  const source=ctx.createBufferSource(),gain=ctx.createGain()
+  source.buffer=buffer
+  source.playbackRate.value=440*2**((p-69)/12)/take.hz
+  const now=ctx.currentTime,duration=Math.min(2.3,buffer.duration/source.playbackRate.value)
+  gain.gain.setValueAtTime(.72,now)
+  gain.gain.setValueAtTime(.72,now+duration*.78)
+  gain.gain.linearRampToValueAtTime(0,now+duration)
+  source.connect(gain).connect(ctx.destination)
+  referenceVoice={source,gain}
+  source.onended=()=>{
+   if(referenceVoice?.source===source)referenceVoice=null
+   source.disconnect();gain.disconnect()
+  }
+  source.start(now);source.stop(now+duration)
+  onStart?.(duration)
+ }catch{
+  if(id===referenceId)errorText('Не удалось загрузить записи струн')
+ }
 }
 register('Инструменты','fretboard','Гриф и гаммы',()=>{
  if(!staff().tuning.length||staff().isPercussion)return message('Выберите гитарную дорожку')
@@ -861,4 +906,4 @@ register('Окно','windowHome','Главная страница',startPage)
 register('Окно','windowNext','Следующая вкладка · Ctrl+Tab',()=>activateDoc(documentsList[(documentsList.indexOf(currentDoc)+1)%documentsList.length]))
 register('Окно','windowClose','Закрыть вкладку · Ctrl+W',()=>closeDoc(currentDoc))
 register('Справка','shortcutsHelp','Горячие клавиши',()=>panel('Горячие клавиши','<p>Пробел — играть или приостановить</p><p>Стрелки — выбрать ноту · 0–9 — ввести лад</p><p>Ctrl+O — открыть партитуры · Ctrl+S — сохранить</p><p>Ctrl+Tab — сменить вкладку · Ctrl+W — закрыть</p><p>Ctrl+Z — отменить · Ctrl+Y — повторить</p><p>Ctrl+E — все команды</p>'))
-register('Справка','aboutApp','О Guitar Noob X',()=>panel('Guitar Noob X 1.6.0','<p>Редактор партитур и табулатур для Windows и Linux</p><p>Нотная запись и воспроизведение — alphaTab.</p><p>Гитары — Meta Open Sound, FreePats FSBS. Бас — FreePats Yamaha RBX.</p>'))
+register('Справка','aboutApp','О Guitar Noob X',()=>panel('Guitar Noob X 1.6.3','<p>Редактор партитур и табулатур для Windows и Linux</p><p>Нотная запись и воспроизведение — alphaTab.</p><p>Гитары — Meta Open Sound, FreePats FSBS. Бас — FreePats Yamaha RBX.</p>'))
