@@ -2,7 +2,7 @@
 <title>Guitar Noob X</title><link rel="stylesheet" href="style.css">
 <dialog id="startPage" aria-label="Главная">
 <div class="landing">
-<div class="brand"><b data-icon="audio-lines"></b> Guitar Noob <em>X</em><span></span><button id="changeLanguage" hidden>English</button><button id="resume" hidden>Вернуться к партитуре →</button></div>
+<div class="brand"><b data-icon="audio-lines"></b> Guitar Noob <em>X</em><span></span><button id="homeTuner">Тюнер</button><button id="changeLanguage" hidden>English</button><button id="resume" hidden>Вернуться к партитуре →</button></div>
 <div id="homeTabs" aria-label="Открытые партитуры"></div>
 <div class="banner">
 <img class="homeGuitar" src="riff.svg" alt="" width="680" height="560">
@@ -67,7 +67,7 @@
 <h3>Звук гитары</h3><label>Гитары и бас<select id="soundBank"><option value="recorded">Живые струны</option><option value="basic">Стандартный банк</option></select></label><label>Гитара<select id="program"></select></label><label>Гитарный пресет<select id="tone"><option value="">Без обработки</option></select></label><small>Тембр дорожки · эффекты на весь микс</small><label>Насыщенность <b id="driveValue"></b><input type="range" min="0" max="100" value="23" id="drive"></label><label>Объём <b id="spaceValue"></b><input type="range" min="0" max="100" value="24" id="room"></label><label>Ширина стерео <b id="widthFxValue"></b><input type="range" min="0" max="100" value="62" id="widthFx"></label><label>Мастер<input type="range" id="master" max="100" value="100"></label><label>Метроном<input type="range" id="clickVol" max="100" value="70"></label><details id="soundTools"><summary>Фоновая запись</summary><input type="file" id="backFile" accept="audio/*,video/mp4"><small id="audioName"></small><label>Громкость<input id="backGain" type="range" min="0" max="100" value="100"></label><label>Задержка, мс<input id="backOffset" type="number" value="0" step="25"></label><button id="removeAudio">Отключить</button></details></section></div>
 <div id="dock"><div class="mixHead"><button id="addTrack" data-icon="plus" title="Добавить дорожку"></button><strong>Дорожки</strong><small id="total"></small></div><div id="timeline"></div></div>
 <footer><strong id="meter"></strong><b id="position"></b><span></span>Выделите фрагмент мышью для повтора　　 0–9 · лад　　 Backspace · ×　　 Delete · стереть　　 Пробел · играть / пауза　　 Ctrl+S · сохранить</footer>
-<script src="lib/alphaTab.min.js"></script><script src="icons.js"></script><script src="tabs.js"></script><script src="app.js"></script><script src="studio.js"></script><script src="language.js"></script></html>
+<script src="lib/alphaTab.min.js"></script><script src="icons.js"></script><script src="tabs.js"></script><script src="app.js"></script><script src="studio.js"></script><script src="tuner.js"></script><script src="language.js"></script></html>
 
 
 

@@ -51,6 +51,7 @@ def package(arch, shared):
         CFBundleIconFile='GuitarNoobX.icns', CFBundleDevelopmentRegion='en',
         LSMinimumSystemVersion='13.0', NSHighResolutionCapable=True,
         NSPrincipalClass='NSApplication', LSApplicationCategoryType='public.app-category.music',
+        NSMicrophoneUsageDescription='Listen to a single string to tune your instrument locally.',
         NSDocumentsFolderUsageDescription='Find local scores in Documents.',
         NSDownloadsFolderUsageDescription='Find downloaded scores.',
         NSDesktopFolderUsageDescription='Find scores on your desktop.')

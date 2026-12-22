@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageB
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import (QWebEngineUrlScheme, QWebEngineUrlSchemeHandler,
     QWebEngineUrlRequestJob, QWebEngineScript, QWebEnginePage, QWebEngineProfile,
-    QWebEngineSettings, QWebEngineUrlRequestInterceptor)
+    QWebEngineSettings, QWebEngineUrlRequestInterceptor, QWebEnginePermission)
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 ROOT = Path(__file__).resolve().parent
@@ -311,6 +311,24 @@ def start():
     profile.installUrlSchemeHandler(b'gnx',view.assets)
     profile.setUrlRequestInterceptor(view.blocker)
     page = Page(profile,view)
+
+    def microphone(permission):
+        origin = permission.origin()
+        if (permission.permissionType() != QWebEnginePermission.PermissionType.MediaAudioCapture
+                or origin.scheme() != 'gnx' or origin.host() != 'editor'
+                or page.url().toString() != editor_url()):
+            permission.deny()
+            return
+        answer = QMessageBox.question(view, ui('Tuner','Тюнер'),
+            ui('Allow the tuner to use your microphone?', 'Разрешить тюнеру использовать микрофон?'),
+            defaultButton=QMessageBox.StandardButton.No)
+        if permission.isValid():
+            if answer == QMessageBox.StandardButton.Yes:
+                permission.grant()
+            else:
+                permission.deny()
+
+    page.permissionRequested.connect(microphone)
     view.setPage(page)
     page.settings().setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture,False)
     view.bridge = Bridge(view)

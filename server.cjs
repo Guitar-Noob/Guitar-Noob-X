@@ -2,7 +2,7 @@ const http=require('node:http'), fs=require('node:fs')
 const types={svg:'image/svg+xml',js:'text/javascript',css:'text/css',html:'text/html',woff2:'font/woff2'}
 const server=http.createServer((req,res)=>{
  const p=new URL(req.url,'http://localhost').pathname
- const path=p==='/'?'public/index.html':/^\/(acoustic\.sf2|riff\.svg|language\.js|(?:tabs|app|studio)(?:\.en)?\.js|style(?:\.en)?\.css|index\.en\.html|icons\.js)$/.test(p)?'public'+p:/^\/lib\/(alphaTab\.min\.js|(?:font|soundfont)\/[\w.-]+\.[\w]+)$/.test(p)?'node_modules/@coderline/alphatab/dist/'+p.slice(5):null
+ const path=p==='/'?'public/index.html':/^\/(acoustic\.sf2|riff\.svg|language\.js|(?:tabs|app|studio|tuner)(?:\.en)?\.js|style(?:\.en)?\.css|index\.en\.html|icons\.js)$/.test(p)?'public'+p:/^\/lib\/(alphaTab\.min\.js|(?:font|soundfont)\/[\w.-]+\.[\w]+)$/.test(p)?'node_modules/@coderline/alphatab/dist/'+p.slice(5):null
  if(!path||!fs.existsSync(path)){res.writeHead(404).end();return}
  res.setHeader('Content-Type',types[path.split('.').pop()]||'application/octet-stream')
  fs.createReadStream(path).pipe(res)

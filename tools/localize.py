@@ -7,7 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = json.loads((ROOT/'tools/en.json').read_text(encoding='utf8'))
 PHRASE = re.compile(r'[А-Яа-яЁё]+(?:[ \t-]+[А-Яа-яЁё]+)*')
-FILES = ('index.html','app.js','tabs.js','studio.js','style.css')
+FILES = ('index.html','app.js','tabs.js','studio.js','tuner.js','style.css')
 
 
 def compile_file(source, target):

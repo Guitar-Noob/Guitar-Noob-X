@@ -6,6 +6,10 @@
 
 [macOS 13+ preview 1.6.2](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.2) for Apple Silicon and Intel. Launch on a Mac remains untested. No Apple Developer ID signature or notarization.
 
+## Tuner in local builds after 1.6.2
+
+Choose Tuner on the home screen or under Tools. Pick an instrument and tuning, then start the microphone. Some input names appear only after permission is granted. Play one open string at a time. Auto follows the nearest target. Click a string to lock it or hear its reference pitch. The tuner uses A4 = 440 Hz, leaves the score unchanged and stops capture when closed.
+
 ## 1.6.0 sound bank
 
 Select the sampled bank in the Track panel. Jazz Combo, Twin Clean, Muted, British Crunch and High Gain use [FreePats FSBS Direct](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) (CC0). The amp and speaker filters are rendered during packaging. Finger and pick bass use [FreePats Yamaha RBX](https://github.com/freepats/electric-bass-YR) (CC0) with two modeled velocity layers. EQ and delay presets still affect the full mix.
