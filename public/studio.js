@@ -347,7 +347,7 @@ window.addEventListener('keydown',e=>{
  if(studio.open){e.stopImmediatePropagation();return}
  if(e.target.matches('input,select,textarea')||e.altKey)return
  const key=e.code
- const command=e.ctrlKey?{KeyC:copyBars,KeyV:pasteBars,KeyE:commands}[key]:null
+ const command=shortcut(e)?{KeyC:copyBars,KeyV:pasteBars,KeyE:commands}[key]:null
  if(command){e.preventDefault();e.stopImmediatePropagation();command();return}
  if(!e.ctrlKey&&!e.metaKey&&/^Key[A-G]$/.test(key)){
   e.preventDefault();e.stopImmediatePropagation();promptChord(key.slice(-1))
@@ -544,10 +544,18 @@ function importMedia(){
   host.postMessage(['transcribe',$('separation').value,$('audioBpm').value||0,$('accuracy').value,$('processor').value,studio.dataset.busy,$('audioLength').value].join('|'))
   return false
  })
+ if(host.platform==='macos'){
+  const select=$('processor')
+  select.closest('label').nextElementSibling.hidden=true
+  select.replaceChildren(select.querySelector('[value=cpu]'))
+  select.disabled=true
+  select.value='cpu'
+ }else{
  if(host.platform==='linux')$('processor').querySelector('[value=dml]').remove()
  $('processor').value=localStorage.getItem('processor')||'auto'
  if(!$('processor').value)$('processor').value='auto'
  $('processor').onchange=()=>localStorage.setItem('processor',$('processor').value)
+ }
  studio.querySelector('.primary').textContent='Выбрать файл…'
 }
 studio.addEventListener('close',()=>{

@@ -1,4 +1,4 @@
-"""Linux desktop host for the shared Guitar Noob X editor."""
+"""Qt desktop host for Linux and macOS."""
 import base64
 import json
 import mimetypes
@@ -11,7 +11,7 @@ import threading
 from PySide6.QtCore import (QObject, QFile, QIODevice, QProcess, QProcessEnvironment,
                             QUrl, Signal, Slot, Qt)
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import (QWebEngineUrlScheme, QWebEngineUrlSchemeHandler,
     QWebEngineUrlRequestJob, QWebEngineScript, QWebEnginePage, QWebEngineProfile,
@@ -20,7 +20,9 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 
 ROOT = Path(__file__).resolve().parent
 WWW = ROOT / 'www'
-PREFERENCE = ROOT / 'language.txt'
+MAC = sys.platform == 'darwin'
+DATA = Path.home() / ('Library/Application Support/Guitar Noob X' if MAC else '.local/share/guitar-noob-x')
+PREFERENCE = (DATA if MAC else ROOT) / 'language.txt'
 EN = not PREFERENCE.exists() or PREFERENCE.read_text().strip() != 'ru'
 
 
@@ -64,6 +66,11 @@ class Page(QWebEnginePage):
 def scan(home, stop, send):
     batch = []
     for base, dirs, names in os.walk(home):
+        if stop.is_set():
+            return
+        if MAC:
+            dirs[:] = [n for n in dirs if not n.endswith(('.app','.photoslibrary','.bundle'))
+                       and not (Path(base) == home and n == 'Library')]
         dirs[:] = [n for n in dirs if not n.startswith('.') and
                    n not in ('node_modules', 'obj', '__pycache__', 'venv')]
         for n in names:
@@ -169,7 +176,8 @@ class Bridge(QObject):
         gate = {'low':'.27','high':'.50'}.get(sensitivity, '.34' if mode == 'rhythm' else '.38')
         if mode not in ('quick','stems','rhythm') or backend not in ('auto','vulkan','cpu'):
             raise ValueError(ui('Unknown mode','Неизвестный режим'))
-        argv = [str(ROOT/'audio'/ui('convert_en.py','convert.py')),file,mode,str(int(tempo)),gate,backend,'--preview']
+        argv = [str(ROOT/'audio'/ui('convert_en.py','convert.py')),file,mode,str(int(tempo)),gate,
+                'cpu' if MAC else backend,'--preview']
         if length == '120':
             argv.append('--first-120')
         self.job = job
@@ -204,7 +212,7 @@ class Bridge(QObject):
         proc.readyReadStandardOutput.connect(read)
         proc.finished.connect(finished)
         proc.errorOccurred.connect(lambda e: finished() if e == QProcess.ProcessError.FailedToStart else None)
-        proc.start(sys.executable, argv)
+        proc.start(str(ROOT/'python/bin/python3.12') if MAC else sys.executable, argv)
 
     @Slot(str)
     def post(self, msg):
@@ -275,6 +283,7 @@ class Window(QWebEngineView):
 
 
 def start():
+    global EN
     scheme = QWebEngineUrlScheme(b'gnx')
     scheme.setSyntax(QWebEngineUrlScheme.Syntax.Host)
     flags = QWebEngineUrlScheme.Flag
@@ -284,11 +293,19 @@ def start():
     app.setApplicationName('Guitar Noob X')
     app.setDesktopFileName('guitar-noob-x')
     app.setWindowIcon(QIcon(str(ROOT/'icon.png')))
+    if MAC and not PREFERENCE.exists():
+        language, ok = QInputDialog.getItem(None, 'Guitar Noob X', 'Language / Язык',
+                                            ['English','Русский'], 0, False)
+        if not ok:
+            sys.exit(0)
+        DATA.mkdir(parents=True, exist_ok=True)
+        EN = language == 'English'
+        PREFERENCE.write_text('en' if EN else 'ru', encoding='utf8')
     view = Window()
     view.setWindowTitle('Guitar Noob X')
     view.setMinimumSize(840,620)
     profile = QWebEngineProfile('GuitarNoobX',app)
-    profile.setPersistentStoragePath(str(Path.home()/'.local/share/guitar-noob-x/profile'))
+    profile.setPersistentStoragePath(str(DATA/'profile'))
     view.assets = Resources(view)
     view.blocker = Offline(view)
     profile.installUrlSchemeHandler(b'gnx',view.assets)
@@ -309,7 +326,7 @@ def start():
     script.setSourceCode(bytes(source.readAll()).decode() + """
     ;(() => {
         const events = new EventTarget(), pending = [];
-        events.platform = 'linux';
+        events.platform = '__PLATFORM__';
         events.postMessage = value => pending.push(value);
         window.chrome = window.chrome || {};
         window.chrome.webview = events;
@@ -320,7 +337,7 @@ def start():
             pending.splice(0).forEach(events.postMessage);
         });
     })();
-    """)
+    """.replace('__PLATFORM__', 'macos' if MAC else 'linux'))
     page.scripts().insert(script)
     page.printRequested.connect(lambda: save_pdf(view))
     view.load(QUrl(editor_url()))

@@ -1,4 +1,5 @@
 const host=window.chrome?.webview
+const shortcut=e=>e.ctrlKey||(host?.platform==='macos'&&e.metaKey)
 const $=id=>document.getElementById(id), A=alphaTab,M=A.model
 const bankPaths={recorded:'/acoustic.sf2',basic:'/lib/soundfont/sonivox.sf2'}
 $('soundBank').value=localStorage.getItem('bank')==='basic'?'basic':'recorded'
@@ -247,7 +248,10 @@ window.addEventListener('blur',()=>{last=''})
 window.addEventListener('pointerdown',()=>{last=''},true)
 window.onkeydown=e=>{
  if(homeDialog.open||$('studio')?.open)return
- if(e.ctrlKey&&['KeyS','KeyZ'].includes(e.code)){e.preventDefault();$(e.code==='KeyS'?'save':'undo').click();return}
+ if(shortcut(e)&&['KeyS','KeyZ'].includes(e.code)){
+  if(e.code==='KeyZ'&&e.target.matches('input,textarea'))return
+  e.preventDefault();$(e.code==='KeyS'?'save':e.shiftKey?'redo':'undo').click();return
+ }
  if(e.target.matches('input,select,textarea')||e.target.isContentEditable||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!score)return
  const digit=/^Numpad[0-9]$/.test(e.code)?e.code.slice(-1):e.key
  if(/^\d$/.test(digit)){
@@ -633,7 +637,7 @@ $('paper').onchange=e=>{theme(e.target.value);localStorage.setItem('paperV2',e.t
 
 document.addEventListener('keydown',e=>{
  if(homeDialog.open&&e.code!=='KeyO')return
- if(e.ctrlKey&&['KeyO','KeyY'].includes(e.code)){e.preventDefault();$(e.code==='KeyO'?'openFile':'redo').click()}
+ if(shortcut(e)&&['KeyO','KeyY'].includes(e.code)){e.preventDefault();$(e.code==='KeyO'?'openFile':'redo').click()}
 })
 
 api.settings.notation.elements.set(A.NotationElement.EffectLetRing,true)

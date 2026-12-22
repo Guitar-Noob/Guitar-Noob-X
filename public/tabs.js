@@ -94,7 +94,7 @@ function closeDoc(d){
  syncTabs()
 }
 window.addEventListener('keydown',e=>{
- if(!e.ctrlKey||!currentDoc||document.querySelector('dialog[open]'))return
+ if(!shortcut(e)||!currentDoc||document.querySelector('dialog[open]'))return
  if(e.code!=='Tab'&&e.code!=='KeyW')return
  e.preventDefault();e.stopImmediatePropagation()
  const n=documentsList.length
