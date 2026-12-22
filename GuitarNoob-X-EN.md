@@ -2,9 +2,11 @@
 
 **A free guitar tablature and score editor for Windows and Linux x86-64.** Open and edit scores, practice riffs with sampled guitar sounds, and turn local MP3 or MP4 recordings into editable drafts.
 
-[Official website](https://guitar-noob.github.io/) · [Windows and Linux downloads](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.5.0) · [Русский README](README.md)
+[Official website](https://guitar-noob.github.io/) · [Windows and Linux downloads](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.0) · [Русский README](README.md)
 
-## Local 1.6.0 sound bank
+[macOS 13+ preview 1.6.2](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.2) for Apple Silicon and Intel. Launch on a Mac remains untested. No Apple Developer ID signature or notarization.
+
+## 1.6.0 sound bank
 
 Select the sampled bank in the Track panel. Jazz Combo, Twin Clean, Muted, British Crunch and High Gain use [FreePats FSBS Direct](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) (CC0). The amp and speaker filters are rendered during packaging. Finger and pick bass use [FreePats Yamaha RBX](https://github.com/freepats/electric-bass-YR) (CC0) with two modeled velocity layers. EQ and delay presets still affect the full mix.
 
@@ -14,7 +16,7 @@ Both installers offer English (default) and Russian. The editor uses the install
 
 ## Quick start
 
-1. Download `Guitar-Noob-X-Setup-1.5.0-x64.exe` from the Windows release. This is a preview build.
+1. Download `Guitar-Noob-X-Setup-1.6.0-x64.exe` from the Windows release.
 2. Run the installer. It bundles .NET; an internet connection may be needed if WebView2 is missing.
 3. Press **Ctrl+O** to open a score. Select a passage, enable looping, and slow the tempo to practice.
 
@@ -43,7 +45,7 @@ The app can choose a supported backend automatically or run on the CPU. DirectML
 
 ## Installer verification
 
-The archived checks below do not cover version 1.5.0.
+The archived checks below do not cover version 1.6.0.
 
 Use the [download page](https://guitar-noob.github.io/download.html) to compare your installer's SHA-256 locally. A matching hash shows that your file matches the scanned build; it does not establish that a file is safe.
 

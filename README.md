@@ -4,7 +4,9 @@
 
 **Редактор нот и гитарных табулатур для Windows и Linux x86-64.** Открывайте и редактируйте партитуры, слушайте их с живыми гитарными тембрами и превращайте локальные записи MP3/MP4 в черновики табулатур.
 
-[Скачать для Windows и Linux](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.5.0) · [Отчёт о сравнении](BINDIFF_REPORT.md) · [Происхождение файлов](PROVENANCE.md) · [Сводка проекта](HANDOFF.md)
+[Скачать для Windows и Linux](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.0) · [Отчёт о сравнении](BINDIFF_REPORT.md) · [Происхождение файлов](PROVENANCE.md) · [Сводка проекта](HANDOFF.md)
+
+[macOS 13+ · предварительная версия 1.6.2](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.6.2) для Apple Silicon и Intel. Запуск на Mac ещё не проверен. Подписи Developer ID и нотариальной проверки Apple нет.
 
 ## Windows и Linux x86-64
 
@@ -12,11 +14,11 @@
 
 ## Быстрый старт
 
-- **Установщик:** скачайте `Guitar-Noob-X-Setup-1.5.0-x64.exe` из релиза. Установщик включает .NET. При отсутствии WebView2 для его загрузки понадобится интернет.
+- **Установщик:** скачайте `Guitar-Noob-X-Setup-1.6.0-x64.exe` из релиза. Установщик включает .NET. При отсутствии WebView2 для его загрузки понадобится интернет.
 - **Локальная сборка:** запустите `GuitarNoobX-Desktop\Guitar Noob X.exe` и переносите всю папку целиком. Для этой сборки нужны .NET Desktop Runtime 6 и WebView2 Runtime.
 - **Офлайн:** после установки зависимостей Node.js и интернет для обычной работы редактора не нужны.
 
-**Архив проверок VirusTotal от 14 декабря 2026 года. Эти результаты не относятся к версии 1.5.0.**
+**Архив проверок VirusTotal от 14 декабря 2026 года. Эти результаты не относятся к версии 1.6.0.**
 
 - [Установщик v1.1.0 (`.exe`)](https://www.virustotal.com/gui/file/20e3cfa80de0665a748eacc5a6219c445988b2221fe232c816db683dc554eba0/detection): **1/57**, Arctic Wolf — `Unsafe`. Microsoft Defender при локальной проверке установщика и папки сборки угроз не обнаружил.
 - [Архив исходников (`Guitar-Noob-X-main.zip`)](https://www.virustotal.com/gui/file/b76ea24a2b1c0b80cfe25bf44bd7cb33f74fd809de29584538ce6e11eda59a51/detection): **0/63** для загруженной версии архива.
