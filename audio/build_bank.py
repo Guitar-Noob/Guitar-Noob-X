@@ -1,7 +1,8 @@
-"""Build the local alphaTab bank. Keep the base bank's non-acoustic programs."""
+"""Build the local alphaTab bank. Replace acoustic, electric and bass voices."""
 import io,re,struct,zipfile,urllib.request
 from pathlib import Path
 import numpy as np
+from amps import RATE, electric_sources, render
 import soundfile as sf
 from scipy.signal import resample_poly
 root=Path(__file__).resolve().parent.parent
@@ -63,6 +64,33 @@ for program,g in enumerate(['nylon','steel'],24):
         for gen,value in [(34,-12000),(38,-2020),(53,sample_id)]:
             igen.extend(pack('Hh',gen,value))
     print(g,len(mapping),flush=True)
+def instrument(program, name):
+    assert struct.unpack_from('<HH',pg,4*program)==(41,program)
+    struct.pack_into('<H',pg,4*program+2,len(inst)//22)
+    inst.extend(pack('20sH',name.encode(),len(ibag)//4))
+
+def zone(name, key, low, high, hard, raw):
+    a=len(pcm)//2
+    end=a+len(raw)//2
+    pcm.extend(raw)
+    pcm.extend(bytes(92))
+    sample_id=len(shdr)//46
+    shdr.extend(pack('20sIIIIIBbHH', f'{name}-{key}-{int(hard)}'.encode(), a,end,a+16,end-16,RATE,key,0,0,1))
+    ibag.extend(pack('HH',len(igen)//4,0))
+    igen.extend(pack('HBB',43,low,high))
+    igen.extend(pack('HBB',44,93 if hard else 0,127 if hard else 92))
+    for gen,value in [(34,-12000),(38,-2250),(53,sample_id)]:
+        igen.extend(pack('Hh',gen,value))
+
+sources=list(electric_sources(root/'Desktop/obj'))
+for program in range(26,31):
+    instrument(program, f'FSBS {program}')
+    coverage=np.zeros((128,2),dtype=int)
+    for key,low,high,hard,data,sr in sources:
+        coverage[low:high+1,int(hard)]+=1
+        zone(f'FSBS{program}',key,low,high,hard,render(data,sr,program,hard))
+    assert np.all(coverage==1)
+    print('Electric',program,len(sources),flush=True)
 for program,style in [(33,'Finger'),(34,'Picked')]:
     folder=root/'Desktop/obj'/(style+'BassYR SFZ+WAV-20190930')
     if not folder.exists():
@@ -74,23 +102,12 @@ for program,style in [(33,'Finger'),(34,'Picked')]:
     for region in next(folder.glob('*.sfz')).read_text().split('<region>')[1:]:
         props=dict(pair.split('=',1) for pair in region.split() if '=' in pair)
         mapping[int(props.get('key',props.get('pitch_keycenter')))]=folder/props['sample']
-    assert struct.unpack_from('<HH',pg,4*program)==(41,program)
-    struct.pack_into('<H',pg,4*program+2,len(inst)//22)
-    inst.extend(pack('20sH',('RBX '+style).encode(),len(ibag)//4))
+    instrument(program,'RBX '+style)
     for key,path in sorted(mapping.items()):
-        data,sr=sf.read(path,dtype='float32',always_2d=True)
-        data=data.mean(axis=1)
-        start=max(0,np.argmax(abs(data)>.026*np.max(abs(data)))-120)
-        data=data[start:]
-        data*=min(.86/np.max(abs(data)),.119/max(1e-6,np.std(data[:sr//5])))
-        data[-512:]*=np.linspace(1,0,512)
-        a=len(pcm)//2;end=a+len(data)
-        pcm.extend((data*32767).astype('<i2').tobytes());pcm.extend(bytes(92))
-        sample_id=len(shdr)//46
-        shdr.extend(pack('20sIIIIIBbHH',f'{style}-{key}'.encode(),a,end,a+16,end-16,sr,key,0,0,1))
-        ibag.extend(pack('HH',len(igen)//4,0))
-        igen.extend(pack('HBB',43,0 if key==min(mapping) else key,127 if key==max(mapping) else key))
-        for gen,value in [(34,-12000),(38,-2250),(53,sample_id)]:igen.extend(pack('Hh',gen,value))
+        data,sr=sf.read(path,always_2d=True)
+        for hard in (False,True):
+            zone(style,key,0 if key==min(mapping) else key,127 if key==max(mapping) else key,
+                 hard,render(data.mean(axis=1),sr,program,hard))
     print(style,len(mapping))
 pd[b'pgen']=pg
 pd[b'inst']=inst+pack('20sH',b'EOI',len(ibag)//4)

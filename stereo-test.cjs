@@ -14,7 +14,8 @@ const server=require('./server.cjs'),{chromium}=require('playwright-core'),asser
  await p.waitForFunction(()=>rack?.limit&&api.playerState===1)
  await p.click('#stop')
  await p.waitForTimeout(250)
- for(const [bank,program,title] of [['recorded',25,'steel'],['recorded',25,'max'],['recorded',25,'mono']]){
+ const programId=process.argv.includes('--electric')?30:25
+ for(const [bank,program,title] of [['recorded',programId,'steel'],['recorded',programId,'max'],['recorded',programId,'mono']]){
  if(await p.inputValue('#soundBank')!==bank){
  await p.selectOption('#soundBank',bank)
  await p.waitForFunction(()=>!bankChange)

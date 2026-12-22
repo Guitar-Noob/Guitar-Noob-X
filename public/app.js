@@ -186,6 +186,7 @@ api.soundFontLoaded.on(()=>{
  if(!bankChange)return
  const pending=bankChange;bankChange=null
  localStorage.setItem('bank',pending.bank)
+ updateVoiceNames()
  $('soundBank').disabled=false;$('play').disabled=false
  if(score===pending.score){api.tickPosition=pending.tick;if(pending.play)api.play()}
  message('Звуки загружены')
@@ -653,7 +654,7 @@ function inspectSong(){
  $('tune').textContent=staff().tuning.map(pitchName).join('  ·  ')||'—'
  $('capo').value=staff().capo;$('balance').value=p.balance
  $('program').value=String(guitarProgram(p.program))
- $('program').title=isGuitar(p.program)?'Гитарный тембр':'Для прослушивания выбрана акустическая гитара. Исходный инструмент сохранён в партитуре.'
+ $('program').title=isGuitar(p.program)||guitarProgram(p.program)===33?'Гитарный тембр':'Для прослушивания выбрана акустическая гитара. Исходный инструмент сохранён в партитуре.'
  $('tone').value=tone&&tone[1]===p.program?String(presets.indexOf(tone)):''; $('tone').disabled=$('program').disabled=staff().isPercussion
 }
 for(const id of ['album','music'])$(id).onchange=e=>set(score,id,e.target.value)
@@ -783,10 +784,18 @@ const guitarVoices=[
  'Электрогитара · дисторшн','Гитарные флажолеты'
 ]
 const isGuitar=n=>Number.isInteger(n)&&((n>=24&&n<=31)||n===33||n===34)
-const guitarProgram=n=>isGuitar(n)?n:25
-guitarVoices.forEach((name,j)=>$('program').add(new Option(name,j+24)))
-$('program').add(new Option('Бас · Yamaha RBX · пальцы',33))
-$('program').add(new Option('Бас · Yamaha RBX · медиатор',34))
+const guitarProgram=n=>n>=32&&n<=39?(n===34?34:33):isGuitar(n)?n:25
+function updateVoiceNames(){
+ const live=$('soundBank').value==='recorded'
+ const profiles=['Jazz Combo','Twin Clean','Muted','British Crunch','High Gain']
+ const names=guitarVoices.map((name,j)=>[j+24,live&&profiles[j-2]?name+' · '+profiles[j-2]:name])
+ const bass=live?'Yamaha RBX':'GM'
+ names.push([33,'Бас · '+bass+' · пальцы'],[34,'Бас · '+bass+' · медиатор'])
+ const select=$('program'),previous=select.value
+ select.replaceChildren(...names.map(([id,label])=>new Option(label,id)))
+ if(previous)select.value=previous
+}
+updateVoiceNames()
 // Match actual played bar occurrences, including repeats, without editing the score.
 function softenRinging(file){
  const windows=new Map()
@@ -819,7 +828,7 @@ api.midiLoad.on(file=>{
   if(event.type!==192||event.channel%16===9)continue
   const tr=score.tracks[event.track]
   if(!tr||tr.staves[0].isPercussion)continue
-  if(tr.staves[0].tuning.length===4&&event.program>=32&&event.program<=39){event.program=event.program===34?34:33;continue}
+  if(event.program>=32&&event.program<=39){event.program=guitarProgram(event.program);continue}
   if(!isGuitar(event.program))event.program=guitarProgram(tr.playbackInfo.program)
  }
 })

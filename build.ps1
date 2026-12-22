@@ -1,7 +1,8 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 if(!(Test-Path node_modules/@coderline/alphatab)){npm.cmd ci}
-if(!(Test-Path public/acoustic.sf2) -or !(Test-Path audio/separate.onnx) -or !(Test-Path .audio/Scripts/python.exe)){ & "$PSScriptRoot/prepare.ps1" }
+$bankStale=!(Test-Path public/acoustic.sf2) -or (Get-Item audio/amps.py,audio/build_bank.py | Where-Object { $_.LastWriteTimeUtc -gt (Get-Item public/acoustic.sf2).LastWriteTimeUtc })
+if($bankStale -or !(Test-Path audio/separate.onnx) -or !(Test-Path .audio/Scripts/python.exe)){ & "$PSScriptRoot/prepare.ps1" }
 dotnet publish Desktop -c Release -o GuitarNoobX-Desktop --no-self-contained
 if($LASTEXITCODE){throw 'Build failed'}
 New-Item -ItemType Directory -Force GuitarNoobX-Desktop/www/lib | Out-Null

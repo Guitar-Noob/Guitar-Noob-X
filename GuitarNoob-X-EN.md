@@ -4,6 +4,10 @@
 
 [Official website](https://guitar-noob.github.io/) · [Windows and Linux downloads](https://github.com/Guitar-Noob/Guitar-Noob-X/releases/tag/v1.5.0) · [Русский README](README.md)
 
+## Local 1.6.0 sound bank
+
+Select the sampled bank in the Track panel. Jazz Combo, Twin Clean, Muted, British Crunch and High Gain use [FreePats FSBS Direct](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) (CC0). The amp and speaker filters are rendered during packaging. Finger and pick bass use [FreePats Yamaha RBX](https://github.com/freepats/electric-bass-YR) (CC0) with two modeled velocity layers. EQ and delay presets still affect the full mix.
+
 ## Windows and Linux x86-64
 
 Both installers offer English (default) and Russian. The editor uses the installer language. Switch languages on the home screen or in View. If scores are open, the change takes effect on the next launch. For Linux, download the .run asset and see [Linux installation](linux/README.md).

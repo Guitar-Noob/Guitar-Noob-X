@@ -8,7 +8,7 @@ base="$HOME/.local/opt"
 mkdir -p "$base"
 tmp=$(mktemp -d "$base/.gnx-XXXXXXXX")
 trap 'if [[ "$tmp" == "$base"/.gnx-* && -d "$tmp" ]]; then rm -rf -- "$tmp"; fi' EXIT
-echo 'Guitar Noob X 1.5.0 · Unpacking / Распаковка…'
+echo 'Guitar Noob X 1.6.0 · Unpacking / Распаковка…'
 line=$(awk '/^__ARCHIVE__$/ {print NR+1; exit}' "$0")
 tail -n +"$line" "$0" | tar -xzf - --no-same-owner -C "$tmp"
 export PYTHONPATH="$tmp/site" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
