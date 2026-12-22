@@ -21,7 +21,7 @@ for(const en of [false,true]){
    text=text.replace('window.chrome?.webview','window.gnx').replace("'/acoustic.sf2'","window.gnx.bank")
     .replace('setupLibrary(host)','').replace(/function setupLibrary\(bridge\)[\s\S]*?function displayBeatInfo/,'function displayBeatInfo')
   }
-  if(name==='studio.js')text=text.replace('1.6.3','1.7.0 · Rust + React')
+  if(name==='studio.js')text=text.replace('1.6.3','1.7.1 · Rust + React')
   fs.writeFileSync(dest(filename),text)
  }
 }

@@ -54,7 +54,7 @@ function openTuner(){
   <label>Микрофон<select id="tunerInput"></select></label>
    <small>Звук обрабатывается на устройстве. Играйте по одной струне.</small>
  </div>`)
- const media=navigator.mediaDevices,kind=$('tunerKind'),preset=$('tunerPreset'),input=$('tunerInput')
+ const nativeMic=window.gnx?.mic, media=navigator.mediaDevices,kind=$('tunerKind'),preset=$('tunerPreset'),input=$('tunerInput')
  const hint=$('tunerHint'),display=$('tunerDisplay'),strings=$('tunerStrings'),needle=$('tunerNeedle')
  const target=$('tunerTarget').firstChild,play=$('tunerPlay')
  const toggle=btn(studio.querySelector('.toolBottom'),'Включить микрофон','',start)
@@ -70,6 +70,7 @@ function openTuner(){
  if(score&&!homeDialog.open&&!staff().isPercussion&&staff().tuning.length)
   kinds.track=['Текущая дорожка',Array.from(staff().tuning).reverse()]
  let notes=[],manual=-1,active=-1,ctx,stream,timer,request=0,closed=false,muteUntil=0
+ let captureId=null
  let devicesVersion=0,samples=[],lastTone=0,preferred=localStorage.getItem('tuner.mic')||''
  const hz=p=>440*2**((p-69)/12)
  const setHint=text=>{if(hint.textContent!==text)hint.textContent=text}
@@ -87,7 +88,7 @@ function openTuner(){
   display.classList.remove('inTune')
   $('tunerNote').textContent=manual<0?'—':pitchName(notes[manual])
   $('tunerCents').textContent='—';$('tunerHz').textContent='A4 = 440 Гц'
-  setHint(stream?'Сыграйте открытую струну':'Микрофон выключен')
+  setHint(stream||captureId?'Сыграйте открытую струну':'Микрофон выключен')
   selectString(manual)
  }
  function setPreset(){
@@ -169,7 +170,7 @@ function openTuner(){
  async function devices(){
   const version=++devicesVersion
   try{
-   const list=await media.enumerateDevices()
+   const list=nativeMic?(await nativeMic('microphones')).map(label=>({kind:'audioinput',label,deviceId:label})):await media.enumerateDevices()
    if(closed||version!==devicesVersion)return
    input.replaceChildren(new Option('Системный микрофон',''))
    for(const d of list)if(d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default')
@@ -182,6 +183,8 @@ function openTuner(){
  }
  function stop(){
   request++
+  if(captureId)nativeMic('mic_stop',{id:captureId}).catch(()=>{})
+  captureId=null
   clearInterval(timer)
   stream?.getTracks().forEach(track=>track.stop());stream=null
   ctx?.close().catch(()=>{});ctx=null
@@ -194,6 +197,28 @@ function openTuner(){
   errorText('');toggle.textContent='Остановить'
   setHint('Подключение…')
   try{
+   if(nativeMic){
+    const id=captureId=crypto.randomUUID()
+    await nativeMic('mic_start',{id,device})
+    if(token!==request)return
+    reset()
+    let detect
+    const read=async()=>{
+     try{
+      const [rate,data]=await nativeMic('mic_read',{id})
+      if(token!==request)return
+      if(data.length===2048){
+       detect??=pitchDetector(rate,data.length)
+       measure(detect(data))
+      }
+      timer=setTimeout(read,65)
+     }catch{
+      if(token===request){stop();devices();errorText('Не удалось открыть микрофон. Выберите другой вход.')}
+     }
+    }
+    read()
+    return
+   }
    ctx=new AudioContext()
    await ctx.resume()
    if(token!==request)return
@@ -223,10 +248,11 @@ function openTuner(){
  input.add(new Option('Системный микрофон',''))
  input.onchange=()=>{
   preferred=input.value;localStorage.setItem('tuner.mic',preferred)
-  if(ctx)start()
+  if(ctx||captureId)start()
  }
- toggle.onclick=()=>ctx?stop():start()
- if(media?.getUserMedia){
+ toggle.onclick=()=>ctx||captureId?stop():start()
+ if(nativeMic)devices()
+ else if(media?.getUserMedia){
   devices();media.addEventListener('devicechange',devices)
  }else{toggle.disabled=true;errorText('Микрофон недоступен')}
  function dispose(){

@@ -1,8 +1,10 @@
-# Guitar Noob X Desktop 1.7.0 preview
+# Guitar Noob X Desktop 1.7.1 preview
 
 Windows x64 preview built with Rust, Tauri 2 and React. The desktop window loads packaged resources via WebView2. Running the installed editor does not require Node, a development server, a separate browser or .NET. Audio transcription uses the bundled Python runtime.
 
 Rust handles the window, local score discovery, open and save dialogs, copy protection for the original file, language preferences and the transcription process. React manages navigation, search, the file list and open document tabs. The score surface, mixer, tuner and editing commands share the existing JavaScript and alphaTab implementation with 1.6.3. The preview uses a separate profile and does not migrate recent files or unsaved tabs.
+
+Windows Desktop 1.7.1 uses CPAL / WASAPI for microphone input. Opening the tuner only lists inputs. Capture starts on a button press, stops on close, and times out if the interface stops polling. No WebView microphone permission is required. Windows microphone privacy settings still apply.
 
 ## Windows build
 

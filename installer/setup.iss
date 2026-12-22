@@ -2,8 +2,8 @@
 #ifdef RustDesktop
 AppId={{B0374B67-A5CB-48C4-B79B-9929564640BF}
 AppName=Guitar Noob X Desktop
-AppVersion=1.7.0
-VersionInfoVersion=1.7.0.0
+AppVersion=1.7.1
+VersionInfoVersion=1.7.1.0
 #else
 AppId={{5737D280-46D7-4C77-850C-F8E9E9951995}
 AppName=Guitar Noob X
@@ -31,7 +31,7 @@ LanguageDetectionMethod=none
 UsePreviousLanguage=no
 OutputDir=..\dist
 #ifdef RustDesktop
-OutputBaseFilename=Guitar-Noob-X-Desktop-1.7.0-preview-x64
+OutputBaseFilename=Guitar-Noob-X-Desktop-1.7.1-preview-x64
 #else
 OutputBaseFilename=Guitar-Noob-X-Setup-1.6.3-x64
 #endif

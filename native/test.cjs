@@ -20,6 +20,9 @@ const {chromium}=require('playwright-core')
     window.log=[]
     window.__TAURI__={core:{invoke:async(cmd,args)=>{
      if(cmd==='boot')return {language,bank:'/acoustic.sf2'}
+     if(cmd==='microphones')return ['Test input']
+     if(cmd==='mic_start'||cmd==='mic_stop'){log.push(cmd);return}
+     if(cmd==='mic_read')return [12000,Array.from({length:2048},(_,i)=>.25*Math.sin(i*110*Math.PI/6000))]
      log.push(args.msg)
      if(args.msg==='ready')window.receive({payload:{items:[{path:'D:/Music/Riff.gp',modified:1234567890}],done:true}})
     },convertFileSrc:x=>x},event:{listen:async(_,callback)=>{window.receive=callback}}}
@@ -32,10 +35,15 @@ const {chromium}=require('playwright-core')
    await p.waitForSelector('.fileList p')
    await p.fill('.filters input','')
    await p.click('#homeTuner')
+   await p.waitForFunction(()=>document.querySelector('#tunerInput').length===2)
+   assert(!await p.evaluate(()=>log.includes('mic_start')))
+   await p.click('#tunerStart')
+   await p.waitForFunction(()=>document.querySelector('#tunerNote').textContent==='A2')
    await p.click('#tunerStrings button:nth-child(2)')
    await p.click('#tunerPlay')
    await p.waitForFunction(()=>!!referenceVoice)
    await p.keyboard.press('Escape')
+   await p.waitForFunction(()=>log.includes('mic_stop'))
    await p.click('#example')
    await p.waitForSelector('#score svg')
    await p.waitForFunction(()=>api.isReadyForPlayback)

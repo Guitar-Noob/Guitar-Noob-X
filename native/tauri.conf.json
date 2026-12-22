@@ -1,6 +1,6 @@
 {
   "productName": "Guitar Noob X",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "identifier": "io.github.guitar-noob.studio",
   "build": {"frontendDist":"ui"},
   "app": {

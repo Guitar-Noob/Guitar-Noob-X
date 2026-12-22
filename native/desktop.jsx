@@ -8,6 +8,7 @@ const en=document.documentElement.lang==='en', tr=(ru,eng)=>en?eng:ru
 const {core,event}=window.__TAURI__
 const bridge=window.gnx=new EventTarget()
 bridge.platform='windows'
+bridge.mic=core.invoke
 let updates=Promise.resolve()
 bridge.postMessage=msg=>{
  const send=()=>core.invoke('dispatch',{msg}).catch(err=>alert(String(err)))
@@ -86,7 +87,7 @@ function Desktop(){
     <button id="bassTemplate"><Guitar/>{tr('Бас-гитара · 4','Bass · 4')}</button>
     <button id="example"><Music2/>{tr('Вечерний рифф','Evening Riff')}</button>
     <button id="mediaStart" hidden/>
-    <span/><button id="changeLanguage" hidden/><small>1.7.0 · Desktop</small>
+    <span/><button id="changeLanguage" hidden/><small>1.7.1 · Desktop</small>
    </div>
    <section className="workspace">
     <div className="deskTop"><h1>{tr('Партитуры','Scores')}</h1><span/><button id="resume" hidden/></div>

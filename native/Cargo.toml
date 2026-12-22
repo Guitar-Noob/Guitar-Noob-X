@@ -1,6 +1,6 @@
 [package]
 name = "guitar-noob-x"
-version = "1.7.0"
+version = "1.7.1"
 edition = "2021"
 [build-dependencies]
 tauri-build = "2"
@@ -15,6 +15,7 @@ serde = {version="1",features=["derive"]}
 base64 = "0.22"
 walkdir = "2"
 tempfile = "3"
+cpal = "0.15.3"
 [profile.release]
 strip = true
 

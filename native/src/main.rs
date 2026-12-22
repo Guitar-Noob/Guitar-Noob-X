@@ -381,11 +381,13 @@ fn handle(app: AppHandle, msg: &str) -> Result<(), String> {
     }
     Ok(())
 }
+mod microphone;
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Session::default())
-        .invoke_handler(tauri::generate_handler![boot, dispatch])
+        .manage(microphone::Microphone::default())
+        .invoke_handler(tauri::generate_handler![boot, dispatch, microphone::microphones, microphone::mic_start, microphone::mic_read, microphone::mic_stop])
         .on_window_event(|win, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let state = win.state::<Session>();
